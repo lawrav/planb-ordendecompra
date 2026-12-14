@@ -1,0 +1,452 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import { createUser, disableUser, listRoles, listUsers, updateUser } from '../../lib/api/users'
+import { useApiQuery } from '../../lib/api/useApiQuery'
+import { useAuth } from '../../lib/auth/AuthContext'
+import type { Role, User } from '../../types/users'
+import { RolePicker } from './RolePicker'
+import styles from './UsersPage.module.css'
+import {
+  EMAIL_MAX_LENGTH,
+  PASSWORD_HINT,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_PATTERN,
+  USERNAME_HINT,
+  USERNAME_MAX_LENGTH,
+  USERNAME_MIN_LENGTH,
+  USERNAME_PATTERN,
+} from './validation'
+
+const PAGE_SIZE = 10
+
+export function UsersPage() {
+  const { user: currentUser } = useAuth()
+  const isAdmin = currentUser?.roles.includes('admin') ?? false
+
+  const [nameInput, setNameInput] = useState('')
+  const [name, setName] = useState('')
+  const [page, setPage] = useState(1)
+  const [refreshKey, setRefreshKey] = useState(0)
+  const [createFormKey, setCreateFormKey] = useState(0)
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  // Debounce the filter input so each keystroke doesn't trigger a request.
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setPage(1)
+      setName(nameInput.trim())
+    }, 300)
+    return () => clearTimeout(timeout)
+  }, [nameInput])
+
+  const { data, error, isLoading } = useApiQuery(
+    () => listUsers({ name: name || undefined, page, size: PAGE_SIZE }),
+    [name, page, refreshKey],
+  )
+
+  // Only admins can assign roles, so only they need the list of available roles.
+  const { data: rolesData } = useApiQuery(
+    () => (isAdmin ? listRoles() : Promise.resolve({ items: [] as Role[] })),
+    [isAdmin],
+  )
+  const availableRoles = rolesData?.items ?? []
+
+  const createDialogRef = useRef<HTMLDialogElement>(null)
+  const editDialogRef = useRef<HTMLDialogElement>(null)
+  const confirmDialogRef = useRef<HTMLDialogElement>(null)
+  const [editingUser, setEditingUser] = useState<User | null>(null)
+  const [disablingUser, setDisablingUser] = useState<User | null>(null)
+
+  function refresh() {
+    setRefreshKey((key) => key + 1)
+  }
+
+  function openCreateDialog() {
+    setActionError(null)
+    createDialogRef.current?.showModal()
+  }
+
+  function openEditDialog(user: User) {
+    setActionError(null)
+    setEditingUser(user)
+    editDialogRef.current?.showModal()
+  }
+
+  function openDisableDialog(user: User) {
+    setActionError(null)
+    setDisablingUser(user)
+    confirmDialogRef.current?.showModal()
+  }
+
+  async function handleCreateSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    try {
+      await createUser({
+        username: String(form.get('username') ?? ''),
+        email: String(form.get('email') ?? '') || undefined,
+        password: String(form.get('password') ?? ''),
+        roles: form.getAll('roles').map(String),
+      })
+      createDialogRef.current?.close()
+      setCreateFormKey((key) => key + 1)
+      refresh()
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to create user')
+    }
+  }
+
+  async function handleEditSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!editingUser) return
+    const form = new FormData(event.currentTarget)
+    const email = String(form.get('email') ?? '')
+    const password = String(form.get('password') ?? '')
+    try {
+      await updateUser(editingUser.id, {
+        email: email || undefined,
+        password: password || undefined,
+        roles: isAdmin ? form.getAll('roles').map(String) : undefined,
+      })
+      editDialogRef.current?.close()
+      setEditingUser(null)
+      refresh()
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to update user')
+    }
+  }
+
+  async function handleConfirmDisable() {
+    if (!disablingUser) return
+    try {
+      await disableUser(disablingUser.id)
+      confirmDialogRef.current?.close()
+      setDisablingUser(null)
+      refresh()
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to disable user')
+    }
+  }
+
+  const totalPages = data ? Math.max(1, Math.ceil(data.totalItems / data.size)) : 1
+
+  return (
+    <section className={styles.container}>
+      <div className={styles.header}>
+        <h1>Users</h1>
+        {isAdmin && (
+          <button type="button" data-variant="primary" onClick={openCreateDialog}>
+            New user
+          </button>
+        )}
+      </div>
+
+      <div className={styles.toolbar}>
+        <input
+          className={styles.filter}
+          type="search"
+          placeholder="Filter by username…"
+          aria-label="Filter by username"
+          value={nameInput}
+          onChange={(e) => setNameInput(e.target.value)}
+        />
+      </div>
+
+      {actionError && (
+        <p className={styles.error} role="alert">
+          {actionError}
+        </p>
+      )}
+
+      {isLoading && <p className={styles.muted}>Loading…</p>}
+      {error && <p className={styles.error}>{error.message}</p>}
+
+      {data && (
+        <>
+          <div className={styles.tableWrapper} tabIndex={0} role="region" aria-label="Users">
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th>Roles</th>
+                  <th>Status</th>
+                  <th>Created at</th>
+                  <th>
+                    <span className={styles.srOnly}>Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.map((user) => (
+                  <tr key={user.id}>
+                    <td className={styles.username}>{user.username}</td>
+                    <td className={user.email ? undefined : styles.muted}>{user.email ?? '—'}</td>
+                    <td>
+                      {user.roles.length === 0 ? (
+                        <span className={styles.muted}>—</span>
+                      ) : (
+                        <ul className={styles.pills}>
+                          {user.roles.map((role) => (
+                            <li key={role} className={styles.pill}>
+                              {role}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </td>
+                    <td>
+                      <span
+                        className={`${styles.badge} ${user.isActive ? styles.badgeActive : styles.badgeDisabled}`}
+                      >
+                        {user.isActive ? 'Active' : 'Disabled'}
+                      </span>
+                    </td>
+                    <td className={styles.muted}>{new Date(user.createdAt).toLocaleString()}</td>
+                    <td className={styles.actions}>
+                      {(isAdmin || currentUser?.userId === user.id) && (
+                        <button
+                          type="button"
+                          data-size="sm"
+                          onClick={() => openEditDialog(user)}
+                        >
+                          Edit
+                        </button>
+                      )}
+                      {isAdmin && user.isActive && (
+                        <button
+                          type="button"
+                          data-size="sm"
+                          data-variant="ghost"
+                          onClick={() => openDisableDialog(user)}
+                        >
+                          Disable
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+                {data.items.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className={styles.muted}>
+                      No users found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <div className={styles.pagination}>
+            <button
+              type="button"
+              data-size="sm"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => p - 1)}
+            >
+              Previous
+            </button>
+            <span>
+              Page {data.page} of {totalPages}
+            </span>
+            <button
+              type="button"
+              data-size="sm"
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next
+            </button>
+          </div>
+        </>
+      )}
+
+      <dialog ref={createDialogRef} className={styles.dialog} aria-labelledby="create-user-title">
+        <h2 id="create-user-title">New user</h2>
+        <p className={styles.requiredNote}>
+          <RequiredMark /> Required fields
+        </p>
+        <form key={createFormKey} className={styles.form} onSubmit={handleCreateSubmit}>
+          <UserFormFields showRoles showUsername showPassword availableRoles={availableRoles} />
+          <div className={styles.dialogActions}>
+            <button
+              type="button"
+              data-variant="ghost"
+              autoFocus
+              onClick={() => createDialogRef.current?.close()}
+            >
+              Cancel
+            </button>
+            <button type="submit" data-variant="primary">
+              Create
+            </button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog ref={editDialogRef} className={styles.dialog} aria-labelledby="edit-user-title">
+        <h2 id="edit-user-title">Edit {editingUser?.username}</h2>
+        <form
+          className={styles.form}
+          onSubmit={handleEditSubmit}
+          key={editingUser?.id ?? 'none'}
+        >
+          <UserFormFields
+            showRoles={isAdmin}
+            showUsername={false}
+            showPassword
+            passwordRequired={false}
+            defaultEmail={editingUser?.email ?? ''}
+            availableRoles={availableRoles}
+            selectedRoles={editingUser?.roles ?? []}
+          />
+          <div className={styles.dialogActions}>
+            <button
+              type="button"
+              data-variant="ghost"
+              autoFocus
+              onClick={() => {
+                editDialogRef.current?.close()
+                setEditingUser(null)
+              }}
+            >
+              Cancel
+            </button>
+            <button type="submit" data-variant="primary">
+              Save
+            </button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog
+        ref={confirmDialogRef}
+        className={styles.dialog}
+        aria-labelledby="disable-user-title"
+      >
+        <h2 id="disable-user-title">Disable {disablingUser?.username}?</h2>
+        <p>This user will no longer be able to sign in. This action does not delete their record.</p>
+        <div className={styles.dialogActions}>
+          <button
+            type="button"
+            data-variant="ghost"
+            autoFocus
+            onClick={() => {
+              confirmDialogRef.current?.close()
+              setDisablingUser(null)
+            }}
+          >
+            Cancel
+          </button>
+          <button type="button" data-variant="danger" onClick={handleConfirmDisable}>
+            Disable
+          </button>
+        </div>
+      </dialog>
+    </section>
+  )
+}
+
+interface UserFormFieldsProps {
+  showUsername?: boolean
+  showPassword?: boolean
+  showRoles?: boolean
+  passwordRequired?: boolean
+  defaultEmail?: string
+  availableRoles?: Role[]
+  selectedRoles?: string[]
+}
+
+function UserFormFields({
+  showUsername = false,
+  showPassword = false,
+  showRoles = false,
+  passwordRequired = true,
+  defaultEmail = '',
+  availableRoles = [],
+  selectedRoles = [],
+}: UserFormFieldsProps) {
+  const usernameId = useId()
+  const emailId = useId()
+  const passwordId = useId()
+  const usernameHintId = useId()
+  const emailHintId = useId()
+  const passwordHintId = useId()
+
+  return (
+    <>
+      {showUsername && (
+        <div className={styles.field}>
+          <label htmlFor={usernameId}>
+            Username <RequiredMark />
+          </label>
+          <input
+            id={usernameId}
+            name="username"
+            type="text"
+            autoComplete="username"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            minLength={USERNAME_MIN_LENGTH}
+            maxLength={USERNAME_MAX_LENGTH}
+            pattern={USERNAME_PATTERN}
+            title={USERNAME_HINT}
+            aria-describedby={usernameHintId}
+            required
+          />
+          <p id={usernameHintId} className={styles.hint}>
+            {USERNAME_HINT}
+          </p>
+        </div>
+      )}
+      <div className={styles.field}>
+        <label htmlFor={emailId}>Email</label>
+        <input
+          id={emailId}
+          name="email"
+          type="email"
+          autoComplete="email"
+          maxLength={EMAIL_MAX_LENGTH}
+          defaultValue={defaultEmail}
+          aria-describedby={emailHintId}
+        />
+        <p id={emailHintId} className={styles.hint}>
+          Must be a valid email address, e.g. name@example.com.
+        </p>
+      </div>
+      {showPassword && (
+        <div className={styles.field}>
+          <label htmlFor={passwordId}>
+            Password{passwordRequired ? ' ' : ' (leave blank to keep) '}
+            {passwordRequired && <RequiredMark />}
+          </label>
+          <input
+            id={passwordId}
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            minLength={PASSWORD_MIN_LENGTH}
+            maxLength={PASSWORD_MAX_LENGTH}
+            pattern={PASSWORD_PATTERN}
+            title={PASSWORD_HINT}
+            aria-describedby={passwordHintId}
+            required={passwordRequired}
+          />
+          <p id={passwordHintId} className={styles.hint}>
+            {PASSWORD_HINT}
+          </p>
+        </div>
+      )}
+      {showRoles && <RolePicker availableRoles={availableRoles} defaultSelected={selectedRoles} />}
+    </>
+  )
+}
+
+function RequiredMark() {
+  return (
+    <span className={styles.required} aria-hidden="true">
+      *
+    </span>
+  )
+}

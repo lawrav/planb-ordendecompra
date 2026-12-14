@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: backend
+      POSTGRES_PASSWORD: pa55word
+      POSTGRES_DB: backend
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U backend -d backend"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    environment:
+      # Same single-variable convention Railway uses when a Postgres service is
+      # attached (see core/config.py: DATABASE_URL takes precedence over APP_DB__*).
+      DATABASE_URL: postgresql://backend:pa55word@postgres:5432/backend
+      APP_LOGGING__LEVEL: DEBUG
+      APP_JWT__SECRET_KEY: local-dev-only-secret-key-not-for-production-use
+      APP_ADMIN__USERNAME: admin
+      # bcrypt hash of "admin123", local dev only (see apps/backend/.env.local).
+      # $ must be doubled ($$) so docker compose doesn't interpret it as variable interpolation.
+      APP_ADMIN__PASSWORD_HASH: "$$2b$$12$$Msg8yaiPkvfXLv9gayF33OMNY7aNIKmS55fGIs34PTi8IPPwdqJge"
+    ports:
+      - "8000:8000"
+    # La app aplica las migraciones al arrancar: espera a que Postgres acepte conexiones.
+    depends_on:
+      postgres:
+        condition: service_healthy
