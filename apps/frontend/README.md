@@ -16,7 +16,7 @@ React + Vite + TypeScript SPA, consumed by the FastAPI backend (see the
 ```
 src/
   app/        Layout, router
-  features/   One folder per business domain (auth, users)
+  features/   One folder per business domain (auth, users; purchase-requests pending)
   lib/api/    HTTP client and fetching hooks
   types/      TS types mirroring the backend response schemas
 ```

@@ -16,6 +16,12 @@ This project demonstrates how to structure a production-style FastAPI service:
   `APP_ADMIN__USERNAME`/`APP_ADMIN__PASSWORD_HASH` env vars (the latter already
   bcrypt-hashed). Token signing uses `APP_JWT__SECRET_KEY` (see `.env.local`).
 
+- **Purchase requests** *(planned)* — capture of purchase requests for assets
+  (equipment, machinery, transport vehicles, luxury cars) and generation of
+  the official PlanB PDF. The functional spec lives in
+  `docs/specs/002-orden-compra/`; the module will follow the same layout as
+  `users` under `src/backend/modules/purchase_requests/`.
+
 The codebase follows a **modular monolith**: each business domain lives under
 `src/backend/modules/<module_name>/` with its own router, schemas,
 domain layer (dataclasses/commands/exceptions), service, repository and ORM

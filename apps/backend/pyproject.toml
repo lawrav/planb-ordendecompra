@@ -1,7 +1,7 @@
 [project]
 name = "backend"
 version = "0.1.0"
-description = "Add your description here"
+description = "Generador de solicitudes y ordenes de compra de activos (PlanB)"
 readme = "README.md"
 authors = [
     { name = "Miguel Galindo", email = "mgalindo@palo-it.com" }
