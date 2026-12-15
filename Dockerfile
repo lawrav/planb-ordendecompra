@@ -17,7 +17,8 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_NO_DEV=1 UV_PYTHON_DOWNLOADS=0
 WORKDIR /app
 
 # Instala solo dependencias primero para cachear esta capa mientras no cambien
-RUN --mount=type=cache,target=/root/.cache/uv \
+# El id del cache mount es obligatorio en Railway (ver docs.railway.com/builds/dockerfiles#cache-mounts)
+RUN --mount=type=cache,id=uv-cache,target=/root/.cache/uv \
     --mount=type=bind,source=apps/backend/uv.lock,target=uv.lock \
     --mount=type=bind,source=apps/backend/pyproject.toml,target=pyproject.toml \
     uv sync --locked --no-install-project
@@ -25,7 +26,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # alembic.ini y migrations/ deben copiarse: core/migrations.py resuelve su ruta
 # de forma relativa a la posicion del codigo fuente en /app
 COPY apps/backend/ /app
-RUN --mount=type=cache,target=/root/.cache/uv \
+RUN --mount=type=cache,id=uv-cache,target=/root/.cache/uv \
     uv sync --locked
 
 # Imagen final: sin uv ni node, solo runtime
