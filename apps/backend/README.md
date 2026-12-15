@@ -16,11 +16,13 @@ This project demonstrates how to structure a production-style FastAPI service:
   `APP_ADMIN__USERNAME`/`APP_ADMIN__PASSWORD_HASH` env vars (the latter already
   bcrypt-hashed). Token signing uses `APP_JWT__SECRET_KEY` (see `.env.local`).
 
-- **Purchase requests** *(planned)* — capture of purchase requests for assets
-  (equipment, machinery, transport vehicles, luxury cars) and generation of
-  the official PlanB PDF. The functional spec lives in
-  `docs/specs/002-orden-compra/`; the module will follow the same layout as
-  `users` under `src/backend/modules/purchase_requests/`.
+- **Purchase orders** — capture of purchase orders for assets (equipment,
+  machinery, transport vehicles, luxury cars) and generation of the official
+  PlanB PDF. The functional spec lives in `docs/specs/002-orden-compra/`; the
+  module lives under `src/backend/modules/purchase_orders/` and follows the same
+  layout as `users`, plus a `pdf/` subpackage that renders the document with
+  ReportLab. The company data stamped on the PDF (name, logo, address, email)
+  comes from the `APP_TEMPLATE__*` settings.
 
 The codebase follows a **modular monolith**: each business domain lives under
 `src/backend/modules/<module_name>/` with its own router, schemas,
@@ -38,9 +40,10 @@ the rest of the path space free for the React SPA served from `apps/frontend`
 - **Language/runtime:** Python 3.13
 - **Web framework:** [FastAPI](https://fastapi.tiangolo.com/) (`fastapi[standard]`, includes Uvicorn)
 - **ORM / DB access:** SQLAlchemy 2.x (async) + `asyncpg` driver
+- **PDF generation:** ReportLab (official purchase-order PDF)
 - **Database:** PostgreSQL 17 (via Docker Compose)
 - **Schema migrations:** Alembic (async template), auto-applied on app startup
-- **Settings:** Pydantic Settings, grouped by domain (`DatabaseConfig`, `LoggingConfig`, `AppConfig`)
+- **Settings:** Pydantic Settings, grouped by domain (`DatabaseConfig`, `LoggingConfig`, `JWTConfig`, `TemplateConfig`, `AppConfig`)
 - **Logging:** `structlog` (structured, JSON-rendered logs)
 - **Error handling:** RFC 7807 Problem Details (`application/problem+json`)
 - **Package manager:** [`uv`](https://docs.astral.sh/uv/)
@@ -85,6 +88,22 @@ the rest of the path space free for the React SPA served from `apps/frontend`
    > Alembic migrations run automatically on application startup
    > (`settings.run_migrations_on_startup`, default `True`), so there is no
    > separate manual migration step required to get going.
+
+### Company data for the PDF
+
+The official purchase-order PDF is stamped with configurable company data, so
+the same application serves more than one brand. Override them with the
+`APP_TEMPLATE__*` variables:
+
+| Variable | Default | Description |
+|---|---|---|
+| `APP_TEMPLATE__COMPANY_NAME` | `Plan b) Arrendadora` | Name printed under the logo |
+| `APP_TEMPLATE__LOGO_URL` | *(empty)* | Web link of the logo; downloaded when the PDF is built |
+| `APP_TEMPLATE__ADDRESS` | Moctezuma 3515… | Address printed on the footer |
+| `APP_TEMPLATE__EMAIL` | `hola@planbarrendadora.com` | Contact email printed on the footer |
+
+The logo and the equipment image are downloaded from their web links each time
+the PDF is generated, so both must be reachable from the server.
 
 ## Useful commands to run the app
 

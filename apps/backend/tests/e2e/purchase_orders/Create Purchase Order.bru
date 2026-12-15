@@ -1,0 +1,54 @@
+meta {
+  name: Create Purchase Order
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/purchase-orders
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "orderNumber": "531",
+    "issuedOn": "2026-09-11",
+    "scheduledPaymentDate": "2026-09-17",
+    "status": "draft",
+    "endUserId": 1,
+    "supplierId": 1,
+    "billingEntityId": 1,
+    "advisorId": 1,
+    "executiveId": 1,
+    "assetTypeId": 1,
+    "paymentMethodId": 1,
+    "paymentTermId": 1,
+    "cfdiUsageId": 5,
+    "discount": "0.00",
+    "item": {
+      "brand": "LAND ROVER",
+      "model": "DEFENDER",
+      "version": "110 L663 4.4 V8 P8S AWD 5DR SWB OCTA",
+      "modelYear": 2026,
+      "color": "Sargasso Blue",
+      "serialNumber": "SALEA7B92T2636850",
+      "equipment": "El propio de la versión",
+      "imageUrl": "https://example.com/defender.jpg",
+      "quantity": 1,
+      "unitPrice": "5300000.00"
+    }
+  }
+}
+
+script:post-response {
+  bru.setVar("purchaseOrderId", res.body.id);
+}

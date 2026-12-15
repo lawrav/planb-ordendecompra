@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <title>Button — Plan b) Arrendadora</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Commissioner:wght@200..800&family=Schibsted+Grotesk:wght@400..700&family=Source+Code+Pro:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #333639;
+        --on-primary: #ffffff;
+        --primary-container: #4a4d50;
+        --secondary-container: #dfe0e2;
+        --on-secondary-container: #2e3132;
+        --tertiary: #a32f2b;
+        --on-tertiary: #ffffff;
+        --tertiary-container: #ffedea;
+        --error: #ae302a;
+        --on-error: #ffffff;
+        --surface: #f9f9fb;
+        --surface-container-low: #f3f3f6;
+        --surface-container-lowest: #ffffff;
+        --on-surface: #191c1e;
+        --on-surface-variant: #44474a;
+        --outline-variant: #c5c6ca;
+        --font-body: 'Commissioner', system-ui, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        padding: 48px;
+        background: var(--surface);
+        color: var(--on-surface);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.5;
+      }
+
+      h1 {
+        margin: 0 0 4px;
+        font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+        font-size: 24px;
+        font-weight: 600;
+      }
+
+      p.lead {
+        margin: 0 0 40px;
+        color: var(--on-surface-variant);
+      }
+
+      section {
+        margin-bottom: 48px;
+      }
+
+      h2 {
+        margin: 0 0 4px;
+        font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      p.note {
+        margin: 0 0 16px;
+        font-size: 13px;
+        color: var(--on-surface-variant);
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      /* COMPONENT: button-primary */
+      .button-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: var(--primary);
+        color: var(--on-primary);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        cursor: pointer;
+        transition: background-color 100ms ease-out;
+      }
+
+      .button-primary:hover {
+        background: var(--primary-container);
+      }
+
+      .button-primary:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px var(--tertiary-container), 0 0 0 1px var(--tertiary);
+      }
+
+      .button-primary[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .button-secondary {
+        composes: button-primary;
+        border-color: var(--outline-variant);
+        background: var(--surface-container-lowest);
+        color: var(--on-surface);
+      }
+
+      .button-secondary:hover {
+        background: var(--surface-container-low);
+        border-color: var(--outline-variant);
+      }
+
+      .button-accent {
+        composes: button-primary;
+        background: var(--tertiary);
+        color: var(--on-tertiary);
+      }
+
+      .button-danger {
+        composes: button-primary;
+        background: var(--error);
+        color: var(--on-error);
+      }
+
+      .button-ghost {
+        composes: button-primary;
+        border-color: transparent;
+        background: transparent;
+        color: var(--on-surface);
+      }
+
+      .button-ghost:hover {
+        background: var(--surface-container-low);
+      }
+
+      /* COMPONENT: button-icon */
+      .button-icon {
+        composes: button-primary;
+        padding: 8px;
+        border-color: var(--outline-variant);
+        background: var(--surface-container-lowest);
+        color: var(--on-surface-variant);
+      }
+
+      .button-icon svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* COMPONENT: button-with-icon */
+      .button-with-icon {
+        composes: button-primary;
+      }
+
+      .button-with-icon svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Button</h1>
+    <p class="lead">Botones del sistema de diseño Plan b) Arrendadora.</p>
+
+    <section>
+      <h2>button-primary</h2>
+      <p class="note">
+        Acción principal de una pantalla: fondo grafito (<code>--primary</code>), texto blanco, radio
+        <code>DEFAULT</code> (6px) y transición de 100&nbsp;ms. El rojo institucional se reserva
+        para <code>button-accent</code>.
+      </p>
+      <div class="row">
+        <button class="button-primary">Guardar orden</button>
+        <button class="button-secondary">Descargar PDF</button>
+        <button class="button-accent">Emitir PDF oficial</button>
+        <button class="button-danger">Cancelar orden</button>
+        <button class="button-ghost">Regresar</button>
+        <button class="button-primary" disabled>Guardando…</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>button-icon</h2>
+      <p class="note">Botón de solo icono, con etiqueta accesible obligatoria.</p>
+      <div class="row">
+        <button class="button-icon" aria-label="Menú">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        </button>
+        <button class="button-icon" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <section>
+      <h2>button-with-icon</h2>
+      <p class="note">Botón con icono y texto; separador de 8px entre ambos.</p>
+      <div class="row">
+        <button class="button-with-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+            <path d="M14 3v5h5" />
+          </svg>
+          Descargar PDF
+        </button>
+        <button class="button-with-icon button-secondary">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Nueva orden
+        </button>
+      </div>
+    </section>
+  </body>
+</html>

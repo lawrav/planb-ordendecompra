@@ -1,0 +1,109 @@
+.field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-xs);
+  min-inline-size: 0;
+}
+
+.label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: var(--on-surface);
+}
+
+.required {
+  color: var(--tertiary);
+  font-weight: 700;
+}
+
+.input {
+  inline-size: 100%;
+}
+
+.invalid {
+  border-color: var(--error);
+  background: var(--error-container);
+}
+
+.listbox {
+  position: absolute;
+  z-index: 20;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  max-block-size: 16rem;
+  overflow-y: auto;
+  margin: var(--gutter-xs) 0 0;
+  padding: var(--gutter-xs);
+  list-style: none;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-lowest);
+  box-shadow: var(--shadow-overlay);
+  animation: reveal var(--motion-surface) var(--motion-ease);
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  inline-size: 100%;
+  padding: var(--gutter-sm) var(--gutter-sm);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--motion-state) ease-out;
+}
+
+.option:hover,
+.option:focus-visible {
+  background: var(--surface-container-low);
+  outline: none;
+}
+
+.optionSelected {
+  background: var(--surface-container);
+  font-weight: 600;
+}
+
+.optionLabel {
+  line-height: 1.25rem;
+}
+
+.optionDescription {
+  font-size: 0.75rem;
+  line-height: 1.15rem;
+  color: var(--on-surface-variant);
+}
+
+.empty {
+  padding: var(--gutter-sm);
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+}
+
+.error {
+  font-size: 0.75rem;
+  line-height: 1.15rem;
+  color: var(--error);
+}

@@ -93,6 +93,29 @@ class AdminBootstrapConfig(BaseModel):
     )
 
 
+class TemplateConfig(BaseModel):
+    """Company data stamped on the official purchase-order PDF."""
+
+    company_name: str = Field(
+        default="Plan b) Arrendadora", description="Company name shown on the PDF"
+    )
+    logo_url: str = Field(
+        default="",
+        description="Web link of the company logo; downloaded when the PDF is built",
+    )
+    address: str = Field(
+        default=(
+            "Av. Moctezuma 3515 Planta baja, Hotel Presidente Local 4E, "
+            "Col. Cd. del Sol, CP 45050, Zapopan, Jalisco"
+        ),
+        description="Company address printed on the PDF footer",
+    )
+    email: str = Field(
+        default="hola@planbarrendadora.com",
+        description="Company contact email printed on the PDF footer",
+    )
+
+
 class AppConfig(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env.local",
@@ -110,12 +133,13 @@ class AppConfig(BaseSettings):
     run_migrations_on_startup: bool = Field(
         default=True,
         description="        Applies Alembic migrations (upgrade head) on app startup. "
-                "Disable in deployments with multiple concurrent replicas.",
+        "Disable in deployments with multiple concurrent replicas.",
     )
     db: DatabaseConfig = Field(default_factory=DatabaseConfig)
     logging: LoggingConfig = Field(default_factory=LoggingConfig)
     jwt: JWTConfig = Field(default_factory=JWTConfig)
     admin: AdminBootstrapConfig = Field(default_factory=AdminBootstrapConfig)
+    template: TemplateConfig = Field(default_factory=TemplateConfig)
     # Unprefixed on purpose: it is the variable Railway and other platforms inject
     # when attaching a Postgres. It is read here because a nested model only
     # receives variables with its prefix (APP_DB__*).

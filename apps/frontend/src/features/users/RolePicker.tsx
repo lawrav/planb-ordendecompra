@@ -7,7 +7,7 @@ interface RolePickerProps {
   defaultSelected?: string[]
 }
 
-/** Selected roles are shown as removable pills; a native select adds the remaining ones. */
+/** Los roles seleccionados se muestran como píldoras; el desplegable agrega los demás. */
 export function RolePicker({ availableRoles, defaultSelected = [] }: RolePickerProps) {
   const selectId = useId()
   const [selected, setSelected] = useState<string[]>(defaultSelected)
@@ -19,15 +19,15 @@ export function RolePicker({ availableRoles, defaultSelected = [] }: RolePickerP
         Roles
       </label>
 
-      <ul className={styles.roleSelected} aria-label="Selected roles">
-        {selected.length === 0 && <li className={`${styles.roleEmpty} ${styles.muted}`}>No roles assigned</li>}
+      <ul className={styles.roleSelected} aria-label="Roles seleccionados">
+        {selected.length === 0 && <li className={`${styles.roleEmpty} ${styles.muted}`}>Sin roles asignados</li>}
         {selected.map((name) => (
           <li key={name} className={styles.rolePill}>
             <input type="hidden" name="roles" value={name} />
             {name}
             <button
               type="button"
-              aria-label={`Remove role ${name}`}
+              aria-label={`Quitar el role ${name}`}
               onClick={() => setSelected((current) => current.filter((role) => role !== name))}
             >
               ×
@@ -45,7 +45,7 @@ export function RolePicker({ availableRoles, defaultSelected = [] }: RolePickerP
           if (name) setSelected((current) => [...current, name])
         }}
       >
-        <option value="">{remainingRoles.length === 0 ? 'All roles assigned' : 'Add a role…'}</option>
+        <option value="">{remainingRoles.length === 0 ? 'Todos los roles asignados' : 'Agregar un role…'}</option>
         {remainingRoles.map((role) => (
           <option key={role.name} value={role.name}>
             {role.name}

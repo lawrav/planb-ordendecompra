@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <title>Badge — Plan b) Arrendadora</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Commissioner:wght@200..800&family=Schibsted+Grotesk:wght@400..700&family=Source+Code+Pro:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #333639;
+        --on-primary: #ffffff;
+        --secondary-container: #dfe0e2;
+        --on-secondary-container: #2e3132;
+        --tertiary: #a32f2b;
+        --tertiary-container: #ffedea;
+        --on-tertiary-container: #690005;
+        --success: #1f6e43;
+        --success-container: #e4f4eb;
+        --on-success-container: #13472a;
+        --warning: #8f5200;
+        --warning-container: #fff0d9;
+        --on-warning-container: #5c3400;
+        --error: #ae302a;
+        --error-container: #ffdad6;
+        --on-error-container: #690005;
+        --surface: #f9f9fb;
+        --surface-container-low: #f3f3f6;
+        --surface-container-high: #e7e8ea;
+        --on-surface: #191c1e;
+        --on-surface-variant: #44474a;
+        --outline-variant: #c5c6ca;
+        --font-body: 'Commissioner', system-ui, sans-serif;
+        --font-display: 'Schibsted Grotesk', system-ui, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        padding: 48px;
+        background: var(--surface);
+        color: var(--on-surface);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.5;
+      }
+
+      h1 {
+        margin: 0 0 4px;
+        font-family: var(--font-display);
+        font-size: 24px;
+        font-weight: 600;
+      }
+
+      p.lead {
+        margin: 0 0 40px;
+        color: var(--on-surface-variant);
+      }
+
+      section {
+        margin-bottom: 48px;
+      }
+
+      h2 {
+        margin: 0 0 4px;
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      p.note {
+        margin: 0 0 16px;
+        font-size: 13px;
+        color: var(--on-surface-variant);
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      /* COMPONENT: badge-numeric */
+      .badge-numeric {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 9999px;
+        background: var(--surface-container-high);
+        color: var(--on-surface-variant);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        line-height: 18px;
+        white-space: nowrap;
+      }
+
+      .badge-numeric[data-tone='success'] {
+        background: var(--success-container);
+        color: var(--on-success-container);
+      }
+
+      .badge-numeric[data-tone='warning'] {
+        background: var(--warning-container);
+        color: var(--on-warning-container);
+      }
+
+      .badge-numeric[data-tone='danger'] {
+        background: var(--error-container);
+        color: var(--on-error-container);
+      }
+
+      .badge-numeric[data-tone='accent'] {
+        background: var(--tertiary-container);
+        color: var(--on-tertiary-container);
+      }
+
+      /* COMPONENT: badge-dot */
+      .badge-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 9999px;
+        background: var(--on-surface-variant);
+      }
+
+      .badge-dot[data-tone='success'] {
+        background: var(--success);
+      }
+
+      .badge-dot[data-tone='warning'] {
+        background: var(--warning);
+      }
+
+      .badge-dot[data-tone='danger'] {
+        background: var(--error);
+      }
+
+      .badge-dot[data-tone='accent'] {
+        background: var(--tertiary);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Badge</h1>
+    <p class="lead">Píldoras de estatus del sistema de diseño Plan b) Arrendadora.</p>
+
+    <section>
+      <h2>badge-numeric</h2>
+      <p class="note">
+        Píldora de estatus con texto. Radio <code>full</code> (9999px), fuente Commissioner 12px
+        semibold. El tono <code>accent</code> usa el rojo institucional y solo se aplica en el tercer
+        nivel de jerarquía visual.
+      </p>
+      <div class="row">
+        <span class="badge-numeric">Borrador</span>
+        <span class="badge-numeric" data-tone="success">Autorizada</span>
+        <span class="badge-numeric" data-tone="warning">Enviada</span>
+        <span class="badge-numeric" data-tone="danger">Cancelada</span>
+        <span class="badge-numeric" data-tone="accent">Obligatorio</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>badge-dot</h2>
+      <p class="note">
+        Punto de color de 8px. Se usa para indicar estado sin texto, por ejemplo junto a una fila de
+        tabla.
+      </p>
+      <div class="row">
+        <span class="badge-dot"></span>
+        <span class="badge-dot" data-tone="success"></span>
+        <span class="badge-dot" data-tone="warning"></span>
+        <span class="badge-dot" data-tone="danger"></span>
+        <span class="badge-dot" data-tone="accent"></span>
+      </div>
+    </section>
+  </body>
+</html>

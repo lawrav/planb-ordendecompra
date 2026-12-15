@@ -9,24 +9,24 @@ export function HomePage() {
 
   return (
     <section className={styles.container}>
-      <h1>Welcome{user ? `, ${user.username}` : ''}</h1>
+      <h1>Hola{user ? `, ${user.username}` : ''}</h1>
 
       {!isAuthenticated && (
         <>
-          <p className={styles.lead}>Sign in to access the application modules.</p>
+          <p className={styles.lead}>Inicia sesión para entrar a los módulos de la aplicación.</p>
           <Link className={styles.cta} to="/login">
-            Sign in
+            Iniciar sesión
           </Link>
         </>
       )}
 
       {isAuthenticated && modules.length === 0 && (
-        <p className={styles.lead}>Your account has no modules available yet.</p>
+        <p className={styles.lead}>Tu cuenta todavía no tiene módulos disponibles.</p>
       )}
 
       {modules.length > 0 && (
         <>
-          <p className={styles.lead}>Choose a module to get started.</p>
+          <p className={styles.lead}>Elige un módulo para empezar.</p>
           <ul className={styles.grid}>
             {modules.map((module) => (
               <li key={module.path}>

@@ -104,7 +104,7 @@
 
 .nav a:hover,
 .signOut:hover {
-  background: var(--accent-bg);
+  background: var(--surface-container);
 }
 
 .nav svg,
@@ -166,6 +166,7 @@
 }
 
 .nav a.active {
-  background: var(--accent-bg);
-  color: var(--accent);
+  background: var(--surface-container);
+  color: var(--primary);
+  font-weight: 600;
 }

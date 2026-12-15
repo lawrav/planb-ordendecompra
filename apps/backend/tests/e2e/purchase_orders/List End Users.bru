@@ -1,0 +1,15 @@
+meta {
+  name: List End Users
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/end-users
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

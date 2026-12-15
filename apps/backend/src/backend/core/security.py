@@ -45,7 +45,9 @@ def create_access_token(
         "iat": now,
         "exp": now + timedelta(minutes=settings.jwt.access_token_expire_minutes),
     }
-    return jwt.encode(payload, settings.jwt.secret_key, algorithm=settings.jwt.algorithm)
+    return jwt.encode(
+        payload, settings.jwt.secret_key, algorithm=settings.jwt.algorithm
+    )
 
 
 def decode_access_token(token: str) -> TokenPayload:
@@ -73,19 +75,30 @@ def get_current_token(token: Annotated[str, Depends(oauth2_scheme)]) -> TokenPay
 CurrentTokenDep = Annotated[TokenPayload, Depends(get_current_token)]
 
 
-def authorize(*, has_roles: list[str] | None = None, has_permissions: list[str] | None = None):
+def has_permission(payload: TokenPayload, permission: str) -> bool:
+    """Tells whether the token grants a permission, honouring the "*" wildcard."""
+    return "*" in payload.permissions or permission in payload.permissions
+
+
+def authorize(
+    *, has_roles: list[str] | None = None, has_permissions: list[str] | None = None
+):
     """Builds a dependency granting access if the caller has any of has_roles OR any of has_permissions."""
     if not has_roles and not has_permissions:
         raise ValueError("authorize requires has_roles and/or has_permissions")
 
     def check(token: CurrentTokenDep) -> TokenPayload:
-        roles_ok = has_roles is not None and any(role in token.roles for role in has_roles)
+        roles_ok = has_roles is not None and any(
+            role in token.roles for role in has_roles
+        )
         permissions_ok = has_permissions is not None and (
             "*" in token.permissions
             or any(permission in token.permissions for permission in has_permissions)
         )
         if not roles_ok and not permissions_ok:
-            raise AuthorizationError("You do not have permission to perform this action")
+            raise AuthorizationError(
+                "You do not have permission to perform this action"
+            )
         return token
 
     return check

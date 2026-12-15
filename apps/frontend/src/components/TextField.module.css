@@ -1,0 +1,43 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-xs);
+  min-inline-size: 0;
+}
+
+.label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: var(--on-surface);
+}
+
+.required {
+  color: var(--tertiary);
+  font-weight: 700;
+}
+
+.input {
+  inline-size: 100%;
+}
+
+.invalid {
+  border-color: var(--error);
+  background: var(--error-container);
+}
+
+.hint {
+  font-size: 0.75rem;
+  line-height: 1.15rem;
+  color: var(--on-surface-variant);
+}
+
+.error {
+  font-size: 0.75rem;
+  line-height: 1.15rem;
+  color: var(--error);
+}

@@ -1,0 +1,19 @@
+meta {
+  name: Download Purchase Order PDF
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/purchase-orders/{{purchaseOrderId}}/pdf
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  bru.setVar("pdfContentType", res.headers.get("content-type"));
+}

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <title>Input Field — Plan b) Arrendadora</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Commissioner:wght@200..800&family=Schibsted+Grotesk:wght@400..700&family=Source+Code+Pro:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --surface: #f9f9fb;
+        --surface-container-lowest: #ffffff;
+        --on-surface: #191c1e;
+        --on-surface-variant: #44474a;
+        --outline-variant: #c5c6ca;
+        --tertiary: #a32f2b;
+        --tertiary-container: #ffedea;
+        --error: #ae302a;
+        --error-container: #ffdad6;
+        --font-body: 'Commissioner', system-ui, sans-serif;
+        --font-mono: 'Source Code Pro', ui-monospace, monospace;
+      }
+
+      body {
+        margin: 0;
+        padding: 48px;
+        background: var(--surface);
+        color: var(--on-surface);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.5;
+      }
+
+      h1 {
+        margin: 0 0 4px;
+        font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+        font-size: 24px;
+        font-weight: 600;
+      }
+
+      p.lead {
+        margin: 0 0 40px;
+        color: var(--on-surface-variant);
+      }
+
+      section {
+        margin-bottom: 48px;
+      }
+
+      h2 {
+        margin: 0 0 4px;
+        font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      p.note {
+        margin: 0 0 16px;
+        font-size: 13px;
+        color: var(--on-surface-variant);
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        max-width: 760px;
+      }
+
+      /* COMPONENT: input-field-text */
+      .input-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 260px;
+        flex: 1;
+      }
+
+      .input-field label {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 3px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        color: var(--on-surface);
+      }
+
+      .input-field .required {
+        color: var(--tertiary);
+        font-weight: 700;
+      }
+
+      .input-field input {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 9px 12px;
+        border: 1px solid var(--outline-variant);
+        border-radius: 6px;
+        background: var(--surface-container-lowest);
+        color: var(--on-surface);
+        font: inherit;
+        font-size: 15px;
+        line-height: 22px;
+        transition:
+          border-color 100ms ease-out,
+          box-shadow 100ms ease-out;
+      }
+
+      .input-field input:focus-visible {
+        outline: none;
+        border-color: #333639;
+        box-shadow: 0 0 0 3px var(--tertiary-container), 0 0 0 1px var(--tertiary);
+      }
+
+      .input-field input[aria-invalid='true'] {
+        border-color: var(--error);
+        background: var(--error-container);
+      }
+
+      .input-field .hint {
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--on-surface-variant);
+      }
+
+      .input-field .error {
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--error);
+      }
+
+      .input-field .mono {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* COMPONENT: input-field-icon */
+      .input-field-icon {
+        composes: input-field;
+        position: relative;
+      }
+
+      .input-field-icon .icon {
+        position: absolute;
+        inset-inline-start: 12px;
+        inset-block-start: 9px;
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: var(--on-surface-variant);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        pointer-events: none;
+      }
+
+      .input-field-icon input {
+        padding-inline-start: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Input Field</h1>
+    <p class="lead">Campos de texto del sistema de diseño Plan b) Arrendadora.</p>
+
+    <section>
+      <h2>input-field-text</h2>
+      <p class="note">
+        Etiqueta con tipo oración, control con radio <code>DEFAULT</code> (6px) y ayuda opcional.
+        El asterisco rojo marca la obligatoriedad. Los RFC, números de contrato y números de serie
+        usan Source Code Pro con <code>tabular-nums</code>.
+      </p>
+      <div class="row">
+        <div class="input-field">
+          <label for="numero">Número de orden <span class="required">*</span></label>
+          <input id="numero" type="text" value="531" />
+          <span class="hint">Se captura a mano y puede repetirse.</span>
+        </div>
+        <div class="input-field">
+          <label for="rfc">RFC <span class="required">*</span></label>
+          <input id="rfc" class="mono" type="text" value="GUGV720701FB8" />
+        </div>
+        <div class="input-field">
+          <label for="anio">Año modelo <span class="required">*</span></label>
+          <input id="anio" class="mono" type="number" value="2026" aria-invalid="true" />
+          <span class="error">No puede ser anterior a diez años hacia atrás.</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>input-field-icon</h2>
+      <p class="note">
+        Campo con icono a la izquierda (búsqueda, link web). El icono es decorativo: el campo
+        conserva su etiqueta accesible.
+      </p>
+      <div class="row">
+        <div class="input-field input-field-icon">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <label for="buscar">Buscar por nombre o RFC</label>
+          <input id="buscar" type="search" placeholder="Buscar…" />
+        </div>
+        <div class="input-field input-field-icon">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1" />
+            <path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" />
+          </svg>
+          <label for="link">Link web de la imagen del equipo <span class="required">*</span></label>
+          <input id="link" type="url" placeholder="https://" />
+          <span class="hint">Link web (http o https) de una imagen del equipo.</span>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

@@ -25,6 +25,7 @@ from backend.core.models import problem_response
 from backend.core.spa import register_spa
 from backend.core.version import APP_VERSION
 from backend.db.session import SessionLocal, engine
+from backend.modules.purchase_orders.router import router as purchase_orders_router
 from backend.modules.users.bootstrap import ensure_admin_user
 from backend.modules.users.router import router as users_router
 
@@ -55,6 +56,7 @@ app.add_middleware(GZipMiddleware)
 
 # The /api prefix reserves all other routes for the SPA served as static files.
 app.include_router(users_router, prefix="/api")
+app.include_router(purchase_orders_router, prefix="/api")
 app.include_router(health_router, prefix="/api")
 
 

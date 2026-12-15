@@ -92,7 +92,7 @@ export function UsersPage() {
       setCreateFormKey((key) => key + 1)
       refresh()
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Failed to create user')
+      setActionError(err instanceof Error ? err.message : 'No se pudo crear el usuario')
     }
   }
 
@@ -112,7 +112,7 @@ export function UsersPage() {
       setEditingUser(null)
       refresh()
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Failed to update user')
+      setActionError(err instanceof Error ? err.message : 'No se pudo actualizar el usuario')
     }
   }
 
@@ -124,7 +124,7 @@ export function UsersPage() {
       setDisablingUser(null)
       refresh()
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Failed to disable user')
+      setActionError(err instanceof Error ? err.message : 'No se pudo desactivar el usuario')
     }
   }
 
@@ -133,10 +133,10 @@ export function UsersPage() {
   return (
     <section className={styles.container}>
       <div className={styles.header}>
-        <h1>Users</h1>
+        <h1>Usuarios</h1>
         {isAdmin && (
           <button type="button" data-variant="primary" onClick={openCreateDialog}>
-            New user
+            Nuevo usuario
           </button>
         )}
       </div>
@@ -145,8 +145,8 @@ export function UsersPage() {
         <input
           className={styles.filter}
           type="search"
-          placeholder="Filter by username…"
-          aria-label="Filter by username"
+          placeholder="Filtrar por usuario…"
+          aria-label="Filtrar por usuario"
           value={nameInput}
           onChange={(e) => setNameInput(e.target.value)}
         />
@@ -158,22 +158,22 @@ export function UsersPage() {
         </p>
       )}
 
-      {isLoading && <p className={styles.muted}>Loading…</p>}
+      {isLoading && <p className={styles.muted}>Cargando…</p>}
       {error && <p className={styles.error}>{error.message}</p>}
 
       {data && (
         <>
-          <div className={styles.tableWrapper} tabIndex={0} role="region" aria-label="Users">
+          <div className={styles.tableWrapper} tabIndex={0} role="region" aria-label="Usuarios">
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Username</th>
-                  <th>Email</th>
+                  <th>Usuario</th>
+                  <th>Correo</th>
                   <th>Roles</th>
-                  <th>Status</th>
-                  <th>Created at</th>
+                  <th>Estatus</th>
+                  <th>Alta</th>
                   <th>
-                    <span className={styles.srOnly}>Actions</span>
+                    <span className={styles.srOnly}>Acciones</span>
                   </th>
                 </tr>
               </thead>
@@ -199,7 +199,7 @@ export function UsersPage() {
                       <span
                         className={`${styles.badge} ${user.isActive ? styles.badgeActive : styles.badgeDisabled}`}
                       >
-                        {user.isActive ? 'Active' : 'Disabled'}
+                        {user.isActive ? 'Activo' : 'Desactivado'}
                       </span>
                     </td>
                     <td className={styles.muted}>{new Date(user.createdAt).toLocaleString()}</td>
@@ -220,7 +220,7 @@ export function UsersPage() {
                           data-variant="ghost"
                           onClick={() => openDisableDialog(user)}
                         >
-                          Disable
+                          Desactivar
                         </button>
                       )}
                     </td>
@@ -229,7 +229,7 @@ export function UsersPage() {
                 {data.items.length === 0 && (
                   <tr>
                     <td colSpan={6} className={styles.muted}>
-                      No users found.
+                      No hay usuarios que coincidan con la búsqueda.
                     </td>
                   </tr>
                 )}
@@ -244,10 +244,10 @@ export function UsersPage() {
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
             >
-              Previous
+              Anterior
             </button>
             <span>
-              Page {data.page} of {totalPages}
+              Página {data.page} de {totalPages}
             </span>
             <button
               type="button"
@@ -255,14 +255,14 @@ export function UsersPage() {
               disabled={page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
             >
-              Next
+              Siguiente
             </button>
           </div>
         </>
       )}
 
       <dialog ref={createDialogRef} className={styles.dialog} aria-labelledby="create-user-title">
-        <h2 id="create-user-title">New user</h2>
+        <h2 id="create-user-title">Nuevo usuario</h2>
         <p className={styles.requiredNote}>
           <RequiredMark /> Required fields
         </p>
@@ -275,17 +275,17 @@ export function UsersPage() {
               autoFocus
               onClick={() => createDialogRef.current?.close()}
             >
-              Cancel
+              Cancelar
             </button>
             <button type="submit" data-variant="primary">
-              Create
+              Crear
             </button>
           </div>
         </form>
       </dialog>
 
       <dialog ref={editDialogRef} className={styles.dialog} aria-labelledby="edit-user-title">
-        <h2 id="edit-user-title">Edit {editingUser?.username}</h2>
+        <h2 id="edit-user-title">Editar {editingUser?.username}</h2>
         <form
           className={styles.form}
           onSubmit={handleEditSubmit}
@@ -310,10 +310,10 @@ export function UsersPage() {
                 setEditingUser(null)
               }}
             >
-              Cancel
+              Cancelar
             </button>
             <button type="submit" data-variant="primary">
-              Save
+              Guardar
             </button>
           </div>
         </form>
@@ -324,8 +324,8 @@ export function UsersPage() {
         className={styles.dialog}
         aria-labelledby="disable-user-title"
       >
-        <h2 id="disable-user-title">Disable {disablingUser?.username}?</h2>
-        <p>This user will no longer be able to sign in. This action does not delete their record.</p>
+        <h2 id="disable-user-title">¿Desactivar a {disablingUser?.username}?</h2>
+        <p>Este usuario ya no podrá iniciar sesión. La acción no borra su registro.</p>
         <div className={styles.dialogActions}>
           <button
             type="button"
@@ -378,7 +378,7 @@ function UserFormFields({
       {showUsername && (
         <div className={styles.field}>
           <label htmlFor={usernameId}>
-            Username <RequiredMark />
+            Usuario <RequiredMark />
           </label>
           <input
             id={usernameId}
@@ -412,13 +412,13 @@ function UserFormFields({
           aria-describedby={emailHintId}
         />
         <p id={emailHintId} className={styles.hint}>
-          Must be a valid email address, e.g. name@example.com.
+          Debe ser un correo electrónico válido, por ejemplo nombre@ejemplo.com.
         </p>
       </div>
       {showPassword && (
         <div className={styles.field}>
           <label htmlFor={passwordId}>
-            Password{passwordRequired ? ' ' : ' (leave blank to keep) '}
+            Contraseña{passwordRequired ? ' ' : ' (déjala vacía para conservarla) '}
             {passwordRequired && <RequiredMark />}
           </label>
           <input

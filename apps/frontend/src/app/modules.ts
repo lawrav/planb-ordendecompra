@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 import type { AuthUser } from '../lib/auth/AuthContext'
-import { UsersIcon } from './icons'
+import { DocumentIcon, ListIcon, UsersIcon } from './icons'
 
 export interface AppModule {
   path: string
@@ -8,20 +8,45 @@ export interface AppModule {
   description: string
   icon: ComponentType
   requiredRole?: string
+  requiredPermission?: string
 }
 
 // Register new modules here: the sidebar and the home page both read this list.
 export const appModules: AppModule[] = [
   {
+    path: '/purchase-orders/nueva',
+    title: 'Nueva orden de compra',
+    description: 'Captura una orden de compra y emite el PDF oficial.',
+    icon: DocumentIcon,
+    requiredPermission: 'purchase_orders:create',
+  },
+  {
+    path: '/purchase-orders',
+    title: 'Órdenes de compra',
+    description: 'Consulta el historial de órdenes y vuelve a descargar sus PDF.',
+    icon: ListIcon,
+    requiredPermission: 'purchase_orders:list',
+  },
+  {
     path: '/users',
-    title: 'Users',
-    description: 'Create, edit and disable user accounts.',
+    title: 'Usuarios',
+    description: 'Crea, edita y desactiva las cuentas de usuario.',
     icon: UsersIcon,
     requiredRole: 'admin',
   },
 ]
 
+function hasAccess(user: AuthUser, module: AppModule): boolean {
+  if (module.requiredRole && !user.roles.includes(module.requiredRole)) return false
+  if (module.requiredPermission) {
+    const allowed =
+      user.permissions.includes('*') || user.permissions.includes(module.requiredPermission)
+    if (!allowed) return false
+  }
+  return true
+}
+
 export function getAccessibleModules(user: AuthUser | null): AppModule[] {
   if (!user) return []
-  return appModules.filter((module) => !module.requiredRole || user.roles.includes(module.requiredRole))
+  return appModules.filter((module) => hasAccess(user, module))
 }

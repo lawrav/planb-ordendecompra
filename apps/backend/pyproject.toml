@@ -13,9 +13,12 @@ dependencies = [
     "bcrypt>=5.0.0",
     "email-validator>=2.3.0",
     "fastapi[standard]>=0.141.1",
+    "httpx>=0.28.1",
+    "pillow>=11.3.0",
     "pydantic-settings>=2.6.0",
     "pyjwt>=2.15.1",
     "python-ulid>=4.0.1",
+    "reportlab>=4.4.2",
     "sqlalchemy[asyncio]>=2.0.52",
     "structlog>=26.1.0",
 ]

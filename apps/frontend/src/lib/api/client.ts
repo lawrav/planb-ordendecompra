@@ -18,29 +18,37 @@ export class ApiError extends Error {
   }
 }
 
+async function toApiError(response: Response): Promise<ApiError> {
+  const problem = await response.json().catch(() => null)
+  return new ApiError(
+    response.status,
+    problem?.title ?? response.statusText,
+    problem?.detail,
+  )
+}
+
+function requestHeaders(init?: RequestInit): HeadersInit {
+  const token = getToken()
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...init?.headers,
+  }
+}
+
 /**
  * Minimal wrapper over fetch: resolves the /api base, serializes JSON, attaches the
  * bearer token when present, and maps RFC 7807 responses (application/problem+json)
  * to ApiError.
  */
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const token = getToken()
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...init?.headers,
-    },
+    headers: requestHeaders(init),
   })
 
   if (!response.ok) {
-    const problem = await response.json().catch(() => null)
-    throw new ApiError(
-      response.status,
-      problem?.title ?? response.statusText,
-      problem?.detail,
-    )
+    throw await toApiError(response)
   }
 
   if (response.status === 204) {
@@ -48,4 +56,21 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   }
 
   return (await response.json()) as T
+}
+
+/**
+ * Variant of apiFetch for binary responses (the official PDF): the bearer token
+ * is attached and RFC 7807 errors are mapped to ApiError as usual.
+ */
+export async function apiFetchBlob(path: string, init?: RequestInit): Promise<Blob> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...init,
+    headers: requestHeaders(init),
+  })
+
+  if (!response.ok) {
+    throw await toApiError(response)
+  }
+
+  return response.blob()
 }

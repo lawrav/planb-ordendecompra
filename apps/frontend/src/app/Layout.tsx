@@ -5,7 +5,7 @@ import { HomeIcon, MenuIcon, SignOutIcon, UserIcon } from './icons'
 import { getAccessibleModules } from './modules'
 import styles from './Layout.module.css'
 
-const APP_TITLE = 'Micro Template'
+const APP_TITLE = 'Plan b) Arrendadora'
 const SIDEBAR_ID = 'app-sidebar'
 const COLLAPSED_STORAGE_KEY = 'sidebar_collapsed'
 
@@ -35,7 +35,7 @@ export function Layout() {
             onClick={toggleSidebar}
             aria-controls={SIDEBAR_ID}
             aria-expanded={!isCollapsed}
-            aria-label="Toggle sidebar"
+            aria-label="Mostrar u ocultar el menú"
           >
             <MenuIcon />
           </button>
@@ -51,10 +51,10 @@ export function Layout() {
             id={SIDEBAR_ID}
             className={`${styles.sidebar} ${isCollapsed ? styles.collapsed : ''}`}
           >
-            <nav className={styles.nav} aria-label="Modules">
-              <NavLink to="/" end className={linkClassName} title="Home">
+            <nav className={styles.nav} aria-label="Módulos">
+              <NavLink to="/" end className={linkClassName} title="Inicio">
                 <HomeIcon />
-                <span className={styles.label}>Home</span>
+                <span className={styles.label}>Inicio</span>
               </NavLink>
               {modules.map(({ path, title, icon: ModuleIcon }) => (
                 <NavLink key={path} to={path} className={linkClassName} title={title}>
@@ -69,9 +69,9 @@ export function Layout() {
                 <UserIcon />
                 <span className={styles.label}>{user?.username}</span>
               </p>
-              <button type="button" className={styles.signOut} onClick={logout} title="Sign out">
+              <button type="button" className={styles.signOut} onClick={logout} title="Cerrar sesión">
                 <SignOutIcon />
-                <span className={styles.label}>Sign out</span>
+                <span className={styles.label}>Cerrar sesión</span>
               </button>
             </div>
           </aside>

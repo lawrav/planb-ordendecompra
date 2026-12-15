@@ -10,16 +10,36 @@ React + Vite + TypeScript SPA, consumed by the FastAPI backend (see the
 - **Data fetching:** native `fetch` wrapped in `src/lib/api/client.ts`, with
   a minimal hook (`useApiQuery`) for GETs with loading/error state.
 - **Styling:** CSS Modules (`*.module.css` next to each component)
+- **Design system:** tokens in `src/styles/tokens.css`, following
+  [`docs/architecture/DESIGN.md`](../../docs/architecture/DESIGN.md); the
+  canonical components live in `docs/architecture/components/` and their React
+  counterparts in `src/components/`.
 
 ## Structure
 
 ```
 src/
-  app/        Layout, router
-  features/   One folder per business domain (auth, users; purchase-requests pending)
+  app/        Layout, router, guards and shared app-level links
+  components/ Reusable design-system components (Button, Badge, Card, TextField, Select)
+  features/   One folder per business domain (auth, home, users, purchase_orders)
   lib/api/    HTTP client and fetching hooks
+  lib/format/ Currency and date formatters (es-MX)
+  styles/     Design tokens
   types/      TS types mirroring the backend response schemas
 ```
+
+## Design system
+
+The interface follows the **Plan b) Arrendadora — Sistema Editorial Minimalista**
+system described in [`docs/architecture/DESIGN.md`](../../docs/architecture/DESIGN.md):
+architectural greys, institutional red as the third level of emphasis, flat
+depth, contained radii and a 100&nbsp;ms / 200&nbsp;ms motion scale. The
+component sticker sheets in
+[`docs/architecture/components/`](../../docs/architecture/components/) are the
+canonical reference; read the relevant file before adding a new component.
+
+Fonts (Schibsted Grotesk, Commissioner, Source Code Pro) are loaded from the
+Google Fonts CDN in `index.html`.
 
 ## Local development
 

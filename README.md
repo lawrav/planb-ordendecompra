@@ -45,18 +45,18 @@ funcionalidad propia de PlanB es el módulo de órdenes de compra.
 - **Autenticación y usuarios** (heredado de la plantilla): login con JWT,
   administración de usuarios, roles y permisos; bootstrap de usuario admin.
   *Ya implementado.*
-- **Catálogos base** (pendiente): proveedores, clientes finales (identificados
+- **Catálogos base** (implementado): proveedores, clientes finales (identificados
   por su RFC y con su número de contrato), datos fiscales de las empresas que
   facturan, asesores, ejecutivos y catálogos fiscales oficiales (forma de
   pago, uso de CFDI, régimen fiscal). En la v1 se administran directamente en
   la base de datos.
-- **Captura de la orden de compra** (pendiente): número de orden capturado a
+- **Captura de la orden de compra** (implementado): número de orden capturado a
   mano, un solo equipo por orden con su link web de imagen, precios, IVA del
   16 % y totales.
-- **Emisión del PDF** (pendiente): formato oficial con plantilla configurable
+- **Emisión del PDF** (implementado): formato oficial con plantilla configurable
   (logo y datos de la empresa), espacio en blanco para firma y pie de página;
   el PDF se descarga y se reparte por fuera del sistema.
-- **Historial de órdenes de compra** (pendiente): lista visible solo para el
+- **Historial de órdenes de compra** (implementado): lista visible solo para el
   perfil del director general, con re-descarga del PDF.
 
 ## Requirements
@@ -70,9 +70,10 @@ funcionalidad propia de PlanB es el módulo de órdenes de compra.
 
 ```
 apps/
-  backend/    FastAPI, modular monolith (users; módulo orden-compra pendiente)
+  backend/    FastAPI, modular monolith (users, purchase_orders)
   frontend/   React + Vite + TypeScript, React Router, CSS Modules
 docs/
+  architecture/  Sistema de diseño (DESIGN.md) y components/ con las hojas de referencia
   specs/      Specs por feature (001-user-management, 002-orden-compra)
 Dockerfile    Multi-stage build: compila el frontend y lo sirve desde FastAPI
 compose.yaml  Postgres + imagen combinada, para levantar todo con un comando
@@ -97,6 +98,37 @@ npm run dev                       # frontend (5173) + backend (8000) en paralelo
 
 El usuario administrador local es `admin` / `admin123` (hash bcrypt en
 `apps/backend/.env.local`; solo para desarrollo).
+
+### Roles del módulo de órdenes de compra
+
+Los roles se administran directamente en la base de datos (tabla `roles`); el
+módulo usa permisos, no nombres de rol:
+
+| Permiso | Permite |
+|---|---|
+| `catalogs:list` | Consultar los catálogos desde el formulario |
+| `purchase_orders:create` | Capturar una orden de compra |
+| `purchase_orders:find` | Abrir el detalle y descargar el PDF de cualquier orden |
+| `purchase_orders:list` | Consultar el historial de órdenes |
+
+El historial es privado: solo el rol con `purchase_orders:list` (el director
+general) entra a la lista. Quien captura una orden siempre puede volver a
+abrir y descargar la suya.
+
+### Datos de la empresa para el PDF
+
+El PDF oficial se arma con datos configurables, para que la misma aplicación
+sirva para más de una marca:
+
+```bash
+APP_TEMPLATE__COMPANY_NAME="Plan b) Arrendadora"
+APP_TEMPLATE__LOGO_URL="https://ejemplo.com/logo.png"
+APP_TEMPLATE__ADDRESS="Av. Moctezuma 3515 …"
+APP_TEMPLATE__EMAIL="hola@planbarrendadora.com"
+```
+
+El logo y la imagen del equipo se descargan de sus links web cada vez que se
+genera el PDF.
 
 ## Deployment strategy
 

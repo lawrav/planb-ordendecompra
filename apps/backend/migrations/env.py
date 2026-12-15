@@ -8,6 +8,20 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from backend.core.config import settings
 from backend.db.base import Base
+from backend.modules.purchase_orders.orm import (
+    AdvisorORM,  # noqa: F401 (registers the table)
+    AssetTypeORM,  # noqa: F401 (registers the table)
+    BillingEntityORM,  # noqa: F401 (registers the table)
+    CfdiUsageORM,  # noqa: F401 (registers the table)
+    CompanyExecutiveORM,  # noqa: F401 (registers the table)
+    EndUserORM,  # noqa: F401 (registers the table)
+    PaymentMethodORM,  # noqa: F401 (registers the table)
+    PaymentTermORM,  # noqa: F401 (registers the table)
+    PurchaseOrderItemORM,  # noqa: F401 (registers the table)
+    PurchaseOrderORM,  # noqa: F401 (registers the table)
+    SupplierORM,  # noqa: F401 (registers the table)
+    TaxRegimeORM,  # noqa: F401 (registers the table)
+)
 from backend.modules.users.orm import (
     RoleORM,  # noqa: F401 (registers the table)
     UserORM,  # noqa: F401 (registers the table)

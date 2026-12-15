@@ -1,0 +1,75 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gutter-sm);
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius);
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-state) ease-out,
+    border-color var(--motion-state) ease-out,
+    color var(--motion-state) ease-out,
+    opacity var(--motion-state) ease-out;
+}
+
+.button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primary {
+  border-color: transparent;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--primary-container);
+}
+
+.accent {
+  border-color: transparent;
+  background: var(--tertiary);
+  color: var(--on-tertiary);
+}
+
+.accent:hover:not(:disabled) {
+  background: var(--brand-red);
+}
+
+.danger {
+  border-color: transparent;
+  background: var(--error);
+  color: var(--on-error);
+}
+
+.danger:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--surface-container);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--surface-container-low);
+  border-color: var(--outline);
+}

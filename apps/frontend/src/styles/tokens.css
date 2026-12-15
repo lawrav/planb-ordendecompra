@@ -1,0 +1,121 @@
+/*
+ * Tokens del sistema de diseño "Plan b) Arrendadora — Sistema Editorial Minimalista".
+ * Fuente de verdad: docs/architecture/DESIGN.md.
+ *
+ * La paleta es de grises arquitectónicos; el rojo institucional solo aparece en
+ * el tercer nivel de énfasis (acentos de marca, indicadores obligatorios,
+ * totales destacados y estados de cancelación o alerta).
+ */
+
+:root {
+  /* ---- Color: brand ---- */
+  --brand-red: #9e2420;
+  --brand-gray: #737577;
+
+  /* ---- Color: primary and secondary ---- */
+  --primary: #333639;
+  --on-primary: #ffffff;
+  --primary-container: #4a4d50;
+  --on-primary-container: #f0f1f3;
+
+  --secondary: #5c5f61;
+  --on-secondary: #ffffff;
+  --secondary-container: #dfe0e2;
+  --on-secondary-container: #2e3132;
+
+  --tertiary: #a32f2b;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #ffedea;
+  --on-tertiary-container: #690005;
+
+  /* ---- Color: states ---- */
+  --success: #1f6e43;
+  --on-success: #ffffff;
+  --success-container: #e4f4eb;
+  --on-success-container: #13472a;
+
+  --warning: #8f5200;
+  --on-warning: #ffffff;
+  --warning-container: #fff0d9;
+  --on-warning-container: #5c3400;
+
+  --error: #ae302a;
+  --on-error: #ffffff;
+  --error-container: #ffdad6;
+  --on-error-container: #690005;
+
+  /* ---- Color: surfaces ---- */
+  --background: #f9f9fb;
+  --on-background: #191c1e;
+  --surface: #f9f9fb;
+  --surface-dim: #d9dadc;
+  --surface-bright: #ffffff;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f3f3f6;
+  --surface-container: #edeef0;
+  --surface-container-high: #e7e8ea;
+  --surface-container-highest: #e1e2e4;
+  --on-surface: #191c1e;
+  --surface-variant: #e1e2e6;
+  --on-surface-variant: #44474a;
+  --outline: #75777a;
+  --outline-variant: #c5c6ca;
+
+  /* ---- Typography ---- */
+  --font-display: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Commissioner', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* ---- Spacing (4px / 8px base) ---- */
+  --gutter-xs: 4px;
+  --gutter-sm: 8px;
+  --gutter-md: 16px;
+  --gutter-lg: 24px;
+  --gutter-xl: 32px;
+  --section: 32px;
+  --page-margin: 24px;
+
+  /* ---- Shapes ---- */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* ---- Motion ---- */
+  --motion-state: 100ms;
+  --motion-surface: 200ms;
+  --motion-exit: 150ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---- Layout ---- */
+  --max-width: 1280px;
+  --gutter-size: 24px;
+
+  /* ---- Depth: flat strategy ---- */
+  --shadow-sheet: 0 1px 2px rgba(25, 28, 30, 0.06);
+  --shadow-overlay: 0 24px 48px -12px rgba(25, 28, 30, 0.28);
+
+  /*
+   * Alias del tema previo: los módulos heredados del template siguen
+   * funcionando sin reescribirlos.
+   */
+  --text: var(--on-surface-variant);
+  --text-h: var(--on-surface);
+  --bg: var(--background);
+  --border: var(--outline-variant);
+  --accent: var(--tertiary);
+  --accent-bg: var(--tertiary-container);
+  --accent-border: #d9a8a4;
+  --surface-hover: var(--surface-container-low);
+  --danger: var(--error);
+  --danger-bg: var(--error-container);
+  --success-bg: var(--success-container);
+  --focus-ring: 0 0 0 3px var(--tertiary-container), 0 0 0 1px var(--tertiary);
+  --sans: var(--font-body);
+  --heading: var(--font-display);
+  --mono: var(--font-mono);
+  --shadow: none;
+  --radius-legacy: var(--radius);
+}

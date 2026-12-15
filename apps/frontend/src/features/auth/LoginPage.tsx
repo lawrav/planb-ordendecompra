@@ -24,7 +24,7 @@ export function LoginPage() {
       const from = (location.state as { from?: Location })?.from
       navigate(from ? `${from.pathname}${from.search}` : '/', { replace: true })
     } catch {
-      setError('Invalid username or password')
+      setError('Usuario o contraseña inválidos')
     } finally {
       setIsSubmitting(false)
     }
@@ -32,11 +32,11 @@ export function LoginPage() {
 
   return (
     <section className={styles.container}>
-      <h1>Sign in</h1>
+      <h1>Iniciar sesión</h1>
 
       <form className={styles.form} onSubmit={handleSubmit}>
         <div className={styles.field}>
-          <label htmlFor={usernameId}>Username</label>
+          <label htmlFor={usernameId}>Usuario</label>
           <input
             id={usernameId}
             name="username"
@@ -52,7 +52,7 @@ export function LoginPage() {
         </div>
 
         <div className={styles.field}>
-          <label htmlFor={passwordId}>Password</label>
+          <label htmlFor={passwordId}>Contraseña</label>
           <input
             id={passwordId}
             name="password"
@@ -71,7 +71,7 @@ export function LoginPage() {
         )}
 
         <button type="submit" data-variant="primary" disabled={isSubmitting}>
-          {isSubmitting ? 'Signing in…' : 'Sign in'}
+          {isSubmitting ? 'Entrando…' : 'Iniciar sesión'}
         </button>
       </form>
     </section>
