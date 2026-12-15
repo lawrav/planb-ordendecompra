@@ -4,6 +4,8 @@ project: planb-ordendecompra
 summary: Creador de solicitudes y órdenes de compra en PDF para la compra de activos (equipos, maquinaria, vehículos de transporte y autos de lujo) de la arrendadora PlanB.
 type: project-brief
 created-at: 2026-12-14
+version: 1.0.0
+updated: 2026-12-14
 working-mode: relaxed
 configured: true
 ---
