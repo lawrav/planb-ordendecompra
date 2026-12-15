@@ -1,14 +1,40 @@
 ---
-version: 1.2.0
+version: 1.3.0
 updated: 2026-12-14
 ---
 
 # orden-compra — Especificación funcional
 
-> **Estado: v1.2 — cerrado con el cliente.** Definido a partir del PDF de
+> **Estado: v1.3 — cerrado con el cliente.** Definido a partir del PDF de
 > referencia [`reference/26009-orden-de-compra.pdf`](reference/26009-orden-de-compra.pdf)
 > (Orden de compra 531 de FQ Leasing) y de las decisiones del cliente.
-> No quedan puntos pendientes.
+> La v1.3 agrega la referencia al sistema de diseño; no cambia el alcance
+> funcional. No quedan puntos pendientes.
+
+## Sistema de diseño
+
+La interfaz de la aplicación y la vista previa del PDF se construyen con el
+sistema de diseño del proyecto, documentado en
+[`../../architecture/DESIGN.md`](../../architecture/DESIGN.md) (**Plan b)
+Arrendadora — Sistema Editorial Minimalista**). Ese documento es la fuente de
+verdad: al implementar este módulo se siguen sus tokens, sus componentes y sus
+reglas de contenido, sin definir estilos paralelos.
+
+| Área | Regla |
+|---|---|
+| Color | Base de grises arquitectónicos; el rojo institucional (`brand-red`) solo como tercer nivel de énfasis: acentos de marca, indicadores obligatorios, totales destacados y estados de cancelación o alerta |
+| Tipografía | Schibsted Grotesk en títulos y encabezados de sección; Commissioner en cuerpo, etiquetas y catálogos; Source Code Pro con `tabular-nums` en RFC, número de contrato, número de serie (VIN) y montos |
+| Layout | Rejilla fluida de 12 columnas con `max-w-7xl` (1280px) y canaletas de 24px; bloques de formulario a dos columnas; separación de 32px entre secciones; una sola columna en móvil |
+| Profundidad | Estrategia plana: capas tonales y contornos de 1px de bajo contraste (`outline-variant`), sin sombras pesadas |
+| Formas | Radios contenidos: `sm` 4px, `DEFAULT` 6px, `md` 8px, `full` 9999px para las píldoras de estatus |
+| Movimiento | Transiciones de 100ms en estados de foco y hover, 200ms al abrir selectores de catálogo o la vista previa del PDF; se respeta `prefers-reduced-motion` |
+| Contenido | Español de México, tono directo y formal; tipo oración en títulos, etiquetas, botones y encabezados de tabla; mayúsculas solo en siglas fiscales (RFC, CFDI, IVA, VIN) |
+| Formatos | Montos en pesos con separador de miles y dos decimales (`$ 5,300,000.00 MXN`) y `tabular-nums`; fechas en `DD/MM/YYYY` |
+
+Los componentes reutilizables (badge, botón, tarjeta, campo de texto, select)
+provienen de las hojas de estilo de `components/` señaladas en el sistema de
+diseño; cada archivo se lee antes de usarlo. Los textos visibles al usuario
+(interfaz, PDF y mensajes de error) se escriben en español.
 
 ## Descripción general
 
@@ -132,11 +158,11 @@ Los ejemplos de la columna "PDF de referencia" son los valores del documento
 
 | Campo | PDF de referencia | Reglas |
 |---|---|---|
-| Facturar a | FQ INVEST S.A. de C.V. | Se elige del catálogo de datos fiscales de empresas |
-| R.F.C. | FIN210524NV5 | Del registro seleccionado |
+| Facturar a | Plan B Administración de Activos S.A. de C.V. | Se elige del catálogo de datos fiscales de empresas |
+| R.F.C. | PMV170428N74 | Del registro seleccionado |
 | Régimen fiscal | *no aparece en el PDF* | **Se imprime** en el bloque; dato fiscal del catálogo, con la lista oficial del SAT (601–606) |
-| Domicilio fiscal | Av. Moctezuma 3515 Planta baja / Hotel Presidente Local 4D / Col. Cd. del Sol 45050 / Zapopan, Jalisco | Del registro seleccionado (calle, número, interior, colonia, CP, municipio, estado, país) |
-| Correo | direccion@fqleasing.mx | Del registro seleccionado |
+| Domicilio fiscal | Av. Moctezuma 3515 Planta baja / Hotel Presidente Local 4E / Col. Cd. del Sol 45050 / Zapopan, Jalisco | Del registro seleccionado (calle, número, interior, colonia, CP, municipio, estado, país) |
+| Correo | hola@planbarrendadora.com | Del registro seleccionado |
 | Método de pago | PPD | Catálogo oficial: PPD (pago en parcialidades o diferido) o PUE (pago único) |
 | Forma de pago | 99 | Catálogo oficial de formas de pago del SAT (01–23 y 99 otros) |
 | Uso de CFDI | I03 Equipo de Transporte | Catálogo oficial de usos de CFDI del SAT (A01–A15 ingresos, B01–B11 egresos, I01–I08 inversión, D01–D08 nómina) |
@@ -169,7 +195,7 @@ Todos los campos de la ficha son **obligatorios**, en la versión 1.
 | Año modelo | 2026 | Obligatorio, cuatro dígitos, **máximo diez años hacia atrás** (no puede ser anterior a año actual − 10) |
 | Color | Sargasso Blue | Obligatorio |
 | No. de serie | SALEA7B92T2636850 | Obligatorio |
-| Equipo | El propio de la versión | Obligatorio: describe el equipo incluido con la unidad |
+| Equipo | El propio de la versión | Opcional: describe el equipo incluido con la unidad |
 | Imagen del producto | foto del Defender | **Link web (URL) de una imagen**; el sistema la descarga al generar el PDF |
 | Tipo de activo | *no aparece como campo propio* | Catálogo: en la versión 1 solo **Auto**; el modelo queda preparado para que cada tipo defina sus campos |
 
@@ -180,11 +206,10 @@ Todos los campos de la ficha son **obligatorios**, en la versión 1.
 | Cantidad | 1 | Número entero mayor que cero |
 | Precio/Uni. | $5,300,000.00 | Importe con dos decimales y signo de pesos |
 | Total de la partida | $5,300,000.00 | Cantidad × precio unitario, calculado por el sistema |
-| Subtotal | $5,300,000.00 | Suma de los totales de las partidas |
 | Descuento | $0.00 | Importe capturado |
-| Base imponible | *no aparece en el PDF* | Subtotal − descuento |
-| IVA | *no aparece en el PDF* | **16 % de la base imponible**, es decir, aplicado **después** del descuento |
-| Total | $5,300,000.00 | Base imponible + IVA |
+| Subtotal | $5,300,000.00 | Suma de los totales de las partidas |
+| IVA | *no aparece en el PDF* | **16 % del subtotal**, es decir, aplicado **después** del descuento |
+| Total | $5,300,000.00 | Subtotal + IVA |
 
 ### Cierre y pie de página
 
@@ -195,7 +220,7 @@ Todos los campos de la ficha son **obligatorios**, en la versión 1.
 | Firma | firma manuscrita | **Espacio en blanco** para imprimir y firmar a mano |
 | Estatus | *no aparece en el PDF* | Catálogo: borrador, enviada, autorizada, cancelada. **Solo se guarda** como dato; no dispara avisos ni aprobaciones |
 | Impreso | 11/09/26, 1:18:37 p.m. | Automático: fecha y hora de generación del PDF |
-| Pie | Av. Moctezuma 3515… / javier@fqleasing.mx | De la plantilla configurable |
+| Pie | Av. Moctezuma 3515… / javier@planbarrendadora.com | De la plantilla configurable |
 
 ## Catálogos y sus valores
 
@@ -206,7 +231,7 @@ de datos**; la app solo los consulta.
 |---|---|---|
 | Proveedores | MABER MOTORS SAPI DE CV · RFC MMO1808067L7 | Se dan de alta los que PlanB use |
 | Clientes finales (ID = RFC) | VICTOR MANUEL GUERRERO GONZALEZ · RFC GUGV720701FB8 · PF · contrato 26009 | Cada cliente guarda su número de contrato |
-| Datos fiscales de empresas | FQ INVEST S.A. de C.V. · RFC FIN210524NV5 · régimen fiscal | Campos: razón social, RFC, régimen fiscal, domicilio fiscal, correo |
+| Datos fiscales de empresas | Plan B Administración de Activos S.A. de C.V. · RFC PMV170428N74 · régimen fiscal | Campos: razón social, RFC, régimen fiscal, domicilio fiscal, correo |
 | Asesores | Jossymar López Cakoulides · J.lopez2@jlr.maberqro.com | Asesor del proveedor |
 | Ejecutivos | Alejandra Cerda | Personal de la empresa que participa en la orden |
 | Método de pago | PPD (pago en parcialidades o diferido) · PUE (pago único) | Lista oficial `c_MetodoPago` del SAT |
@@ -225,6 +250,22 @@ de datos**; la app solo los consulta.
 | Proveedor y cliente final | **No acceden al sistema**; reciben el PDF que el usuario descarga y envía por sus propios medios |
 
 ## Requisitos
+
+### Sistema de diseño
+
+- [ ] La interfaz y la vista previa del PDF siguen el sistema de diseño
+      documentado en `docs/architecture/DESIGN.md`.
+- [ ] Color, tipografía, espaciado, radios, profundidad y movimiento se toman
+      de los tokens del sistema de diseño; el módulo no define estilos
+      paralelos.
+- [ ] Los campos de RFC, número de contrato, número de serie y montos usan
+      tipografía monoespaciada con `tabular-nums`.
+- [ ] Los importes se muestran con separador de miles y dos decimales, y las
+      fechas en formato `DD/MM/YYYY`.
+- [ ] Los componentes reutilizables se toman de las hojas de estilo de
+      `components/` antes de crear uno nuevo.
+- [ ] Los títulos, etiquetas y botones usan tipo oración; el rojo
+      institucional solo se usa en el tercer nivel de jerarquía visual.
 
 ### Catálogos base
 
@@ -310,6 +351,7 @@ de datos**; la app solo los consulta.
 | 5 | Los catálogos se administran **directamente en la base de datos** en la versión 1 |
 | 6 | La versión 1 maneja **solo el tipo de activo Auto**, con la ficha de siete campos obligatorios, y el modelo queda preparado para campos por tipo |
 | 7 | El año modelo admite como máximo **diez años hacia atrás** |
+| 8 | La interfaz y la vista previa del PDF siguen el **sistema de diseño** de `docs/architecture/DESIGN.md`: sus tokens y componentes son la fuente de verdad |
 
 ## Fuera de alcance de la versión 1
 
