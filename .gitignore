@@ -341,3 +341,6 @@ apps/backend/src/backend/static/
 
 ### Frontend source that collides with the Python `lib/` rule above ###
 !apps/frontend/src/lib/
+
+### macOS metadata ###
+.DS_Store
