@@ -21,12 +21,16 @@ correspondientes.
 PlanB es una empresa arrendadora que necesita comprar activos —equipos,
 maquinaria, vehículos de transporte y autos de lujo— y hoy ese trámite depende
 de archivos dispersos (correos, hojas de cálculo, documentos en papel). La
-necesidad es una herramienta donde el solicitante levante una solicitud de
-compra con los datos del bien (tipo de activo, cantidad, modelo, proveedor,
-precio, fecha requerida) y obtenga de inmediato un **PDF con el formato oficial
-de PlanB**, de modo que la orden pueda autorizar de forma trazable y sin
-retrabajo. La aplicación debe servir también como bitácora de las solicitudes:
-cada orden queda guardada con su número, estado y responsable, y puede
+necesidad es una herramienta donde el solicitante levante una **orden de
+compra** con los datos del bien (marca, unidad, versión, año modelo, color,
+número de serie, imagen del producto y precio), los datos del proveedor y de la
+empresa a la que se factura, y los datos del **cliente final** que usará el
+activo (identificado por su RFC, con su número de contrato), y obtenga de
+inmediato el **PDF con el formato oficial de la arrendadora** —el de
+referencia es el que se ve en
+`docs/specs/002-orden-compra/reference/26009-orden-de-compra.pdf`—, de modo
+que la orden pueda firmarse y entregarse al proveedor sin retrabajo. Cada
+orden queda guardada en el historial del cliente al que pertenece y puede
 descargarse de nuevo en PDF cuando se necesite.
 
 El proyecto arranca sobre la plantilla `micro-template`, que ya aporta el
@@ -39,15 +43,15 @@ funcionalidad propia de PlanB es el módulo de órdenes de compra.
 - **Autenticación y usuarios** (heredado de la plantilla): login con JWT,
   administración de usuarios, roles y permisos; bootstrap de usuario admin.
   *Ya implementado.*
-- **Catálogo de activos** (pendiente): tipos de activo con sus campos
-  requeridos (equipo, maquinaria, vehículo de transporte, auto de lujo) y
-  catálogos de apoyo (proveedores, centros de costo, proyectos).
-- **Solicitud de compra** (pendiente): captura de la solicitud con partidas,
-  validaciones y cálculo de totales.
-- **Emisión de PDF** (pendiente): plantilla oficial de PlanB con logo, folio,
-  partidas, importes, firmas y condiciones.
-- **Bitácora y seguimiento** (pendiente): listado de solicitudes con filtros
-  por estado, folio y solicitante, con re-descarga del PDF.
+- **Catálogos base** (pendiente): proveedores, clientes finales (identificados
+  por su RFC y con su número de contrato), empresas a las que se factura,
+  asesores, ejecutivos, forma de pago, uso de CFDI y tipo de activo.
+- **Captura de la orden de compra** (pendiente): un solo equipo por orden con
+  su link web de imagen, precios y totales, nota y número consecutivo.
+- **Emisión del PDF** (pendiente): formato oficial con plantilla configurable
+  (logo y datos de la empresa), espacio en blanco para firma y pie de página.
+- **Historial por cliente** (pendiente): lista de órdenes de compra de cada
+  cliente final, con re-descarga del PDF.
 
 ## Requirements
 

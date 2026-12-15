@@ -19,10 +19,14 @@ Avoid verbosity in code and comments, code have to be self-explanatory, clear fu
 
 # Project Context
 
-PlanB es una empresa arrendadora. Este proyecto genera **solicitudes y órdenes
-de compra de activos** en PDF: equipos, maquinaria, vehículos de transporte y
-autos de lujo. La app es interna: la usa el personal de PlanB para capturar la
-solicitud y obtener el PDF oficial listo para firma y autorización.
+PlanB es una empresa arrendadora. Este proyecto genera **órdenes de compra de
+activos** en PDF: equipos, maquinaria, vehículos de transporte y autos de
+lujo. La app es interna: el personal de PlanB captura la orden y obtiene el
+PDF oficial listo para firma.
+
+El formato de referencia es el PDF de ejemplo de FQ Leasing guardado en
+`docs/specs/002-orden-compra/reference/26009-orden-de-compra.pdf`; el detalle
+funcional está en `docs/specs/002-orden-compra/func-spec.md`.
 
 Reglas específicas del dominio:
 
@@ -31,22 +35,39 @@ Reglas específicas del dominio:
   endpoints, los nombres de tabla/columna y los comentarios se escriben en
   **inglés**.
 - El glosario de dominio (términos en español → identificadores en inglés):
-  - solicitud de compra → `purchase_request`
   - orden de compra → `purchase_order`
-  - tipo de activo → `asset_type` (valores: `equipment`, `machinery`,
-    `transport_vehicle`, `luxury_car`)
-  - partida / línea de la solicitud → `purchase_request_item`
+  - partida / línea de la orden → `purchase_order_item`
+  - cliente final / usuario final → `end_user` (su identificador es su RFC,
+    campo `tax_id`)
   - proveedor → `supplier`
-  - solicitante → `requester`
-  - centro de costo → `cost_center`
-  - proyecto → `project`
-  - folio → `folio`
+  - empresa que factura ("Facturar a") → `billing_entity`
+  - asesor del proveedor → `advisor`
+  - ejecutivo de la empresa → `company_executive`
+  - tipo de activo → `asset_type` (equipo, maquinaria, vehículo de
+    transporte, auto de lujo)
+  - marca → `brand`; unidad → `model`; versión → `version`; año modelo →
+    `model_year`; color → `color`; no. de serie → `serial_number`; equipo
+    incluido → `equipment`
+  - imagen del producto → `image_url` (link web de una imagen)
+  - número de contrato → `contract_number`
+  - número de orden → `order_number`; fecha de la orden → `issued_on`
+  - método de pago → `payment_method`; forma de pago → `payment_term`; uso de
+    CFDI → `cfdi_usage`
+  - fecha programada de pago → `scheduled_payment_date`
+  - subtotal → `subtotal`; descuento → `discount`; total → `total`
+  - nota → `notes`
+- Cada orden tiene **un solo equipo** y una **imagen** (link web).
+- El PDF se arma en el backend a partir de una **plantilla configurable**
+  (logo, nombre, dirección y correo de la empresa). El logo y las imágenes se
+  descargan de sus links web al generar el documento.
+- El PDF deja un **espacio en blanco para la firma** (no se captura imagen de
+  firma).
+- Los datos que se repiten (proveedores, clientes finales, empresas que
+  facturan, asesores, ejecutivos, formas de pago, usos de CFDI, tipos de
+  activo) viven en **catálogos** y se eligen al capturar la orden.
 - Módulos del backend bajo `apps/backend/src/backend/modules/<module_name>/`,
   con el mismo esquema que `users` (router, schemas, domain, service,
-  repository, orm). El módulo nuevo se llama `purchase_requests`.
-- La emisión de PDF vive en el backend (no en el navegador): el endpoint
-  devuelve el archivo generado a partir de una plantilla versionada en
-  `apps/backend/src/backend/modules/purchase_requests/templates/`.
+  repository, orm). El módulo nuevo se llama `purchase_orders`.
 - Los documentos de spec viven en `docs/specs/{numero}-{nombre-feature}/`
   (`func-spec.md`, `api.md`, `db-schema.md`) y se redactan en español.
 
