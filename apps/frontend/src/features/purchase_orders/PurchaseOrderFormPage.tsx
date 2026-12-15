@@ -1,12 +1,27 @@
-import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { AppBar } from '../../app/AppBar'
+import {
+  AlertIcon,
+  CheckCircleIcon,
+  CloseIcon,
+  EyeIcon,
+  InfoIcon,
+  LinkIcon,
+  PdfIcon,
+  PlusIcon,
+  SaveIcon,
+} from '../../app/icons'
 import { Badge } from '../../components/Badge'
 import { Button } from '../../components/Button'
-import { Card } from '../../components/Card'
+import { Section } from '../../components/Section'
 import { Select } from '../../components/Select'
+import { SummaryList, type SummaryItem } from '../../components/SummaryList'
+import { TextArea } from '../../components/TextArea'
 import { TextField } from '../../components/TextField'
 import {
   createPurchaseOrder,
+  downloadPurchaseOrderPdf,
   listAdvisors,
   listAssetTypes,
   listBillingEntities,
@@ -19,9 +34,11 @@ import {
 } from '../../lib/api/purchaseOrders'
 import { useApiQuery } from '../../lib/api/useApiQuery'
 import { formatAmount } from '../../lib/format/currency'
-import { todayAsInputValue } from '../../lib/format/date'
-import type { PurchaseOrderInput, PurchaseOrderStatus } from '../../types/purchaseOrders'
+import { formatDate, todayAsInputValue } from '../../lib/format/date'
+import type { PurchaseOrder, PurchaseOrderInput, PurchaseOrderStatus } from '../../types/purchaseOrders'
 import { CatalogSelect, type CatalogOption } from './CatalogSelect'
+import { EquipmentImagePreview } from './EquipmentImagePreview'
+import { PdfPreviewModal } from './PdfPreviewModal'
 import styles from './PurchaseOrderFormPage.module.css'
 import {
   BRAND_MAX_LENGTH,
@@ -42,6 +59,8 @@ import {
   minimumModelYear,
 } from './validation'
 
+const FORM_ID = 'purchase-order-form'
+
 const STATUS_OPTIONS: { value: PurchaseOrderStatus; label: string }[] = [
   { value: 'draft', label: 'Borrador' },
   { value: 'sent', label: 'Enviada' },
@@ -49,16 +68,14 @@ const STATUS_OPTIONS: { value: PurchaseOrderStatus; label: string }[] = [
   { value: 'cancelled', label: 'Cancelada' },
 ]
 
-const STATUS_TONE: Record<PurchaseOrderStatus, 'neutral' | 'success' | 'accent' | 'danger'> = {
+const STATUS_TONE: Record<PurchaseOrderStatus, 'neutral' | 'success' | 'warning' | 'accent' | 'danger'> = {
   draft: 'neutral',
-  sent: 'accent',
+  sent: 'warning',
   authorized: 'success',
   cancelled: 'danger',
 }
 
 export function PurchaseOrderFormPage() {
-  const navigate = useNavigate()
-
   const [orderNumber, setOrderNumber] = useState('')
   const [issuedOn, setIssuedOn] = useState(todayAsInputValue())
   const [scheduledPaymentDate, setScheduledPaymentDate] = useState('')
@@ -86,6 +103,12 @@ export function PurchaseOrderFormPage() {
 
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [savedOrder, setSavedOrder] = useState<PurchaseOrder | null>(null)
+  const [showBanner, setShowBanner] = useState(false)
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false)
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null)
+  const [pdfError, setPdfError] = useState<string | null>(null)
+  const previewUrlRef = useRef<string | null>(null)
 
   const { data: suppliersData, isLoading: loadingSuppliers } = useApiQuery(listSuppliers, [])
   const { data: endUsersData, isLoading: loadingEndUsers } = useApiQuery(listEndUsers, [])
@@ -114,6 +137,8 @@ export function PurchaseOrderFormPage() {
   const selectedEndUser = endUsers.find((endUser) => endUser.id === endUserId) ?? null
   const selectedBillingEntity =
     billingEntities.find((entity) => entity.id === billingEntityId) ?? null
+  const selectedAdvisor = advisors.find((advisor) => advisor.id === advisorId) ?? null
+  const selectedExecutive = executives.find((executive) => executive.id === executiveId) ?? null
 
   const supplierOptions: CatalogOption[] = suppliers.map((supplier) => ({
     id: supplier.id,
@@ -151,18 +176,24 @@ export function PurchaseOrderFormPage() {
     const discountValue = Number(discount) || 0
     const taxable = subtotal - discountValue
     const tax = taxable * IVA_RATE
-    return { lineTotal, subtotal, discount: discountValue, taxable, tax, total: taxable + tax }
+    return { subtotal, discount: discountValue, taxable, tax, total: taxable + tax }
   }, [quantity, unitPrice, discount])
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setError(null)
+  // En la versión 1 el catálogo tiene un solo tipo de activo: se preselecciona.
+  const activeAssetTypeId = assetTypeId ?? assetTypes[0]?.id ?? null
 
+  useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+    }
+  }, [])
+
+  function buildPayload(): PurchaseOrderInput | null {
     const missing = [
       endUserId === null && 'el cliente final',
       supplierId === null && 'el proveedor',
       billingEntityId === null && 'la empresa que factura',
-      assetTypeId === null && 'el tipo de activo',
+      activeAssetTypeId === null && 'el tipo de activo',
       paymentMethodId === null && 'el método de pago',
       paymentTermId === null && 'la forma de pago',
       cfdiUsageId === null && 'el uso de CFDI',
@@ -170,10 +201,10 @@ export function PurchaseOrderFormPage() {
 
     if (missing.length > 0) {
       setError(`Faltan datos obligatorios: ${missing.join(', ')}.`)
-      return
+      return null
     }
 
-    const payload: PurchaseOrderInput = {
+    return {
       orderNumber,
       issuedOn,
       scheduledPaymentDate,
@@ -183,7 +214,7 @@ export function PurchaseOrderFormPage() {
       billingEntityId: billingEntityId as number,
       advisorId,
       executiveId,
-      assetTypeId: assetTypeId as number,
+      assetTypeId: activeAssetTypeId as number,
       paymentMethodId: paymentMethodId as number,
       paymentTermId: paymentTermId as number,
       cfdiUsageId: cfdiUsageId as number,
@@ -201,380 +232,541 @@ export function PurchaseOrderFormPage() {
         unitPrice,
       },
     }
-
-    setIsSubmitting(true)
-    createPurchaseOrder(payload)
-      .then((order) => navigate(`/purchase-orders/${order.id}`))
-      .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'No se pudo guardar la orden.')
-        setIsSubmitting(false)
-      })
   }
 
+  async function saveOrder(): Promise<PurchaseOrder | null> {
+    setError(null)
+    const payload = buildPayload()
+    if (!payload) return null
+
+    setIsSubmitting(true)
+    try {
+      const order = await createPurchaseOrder(payload)
+      setSavedOrder(order)
+      setShowBanner(true)
+      return order
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo guardar la orden.')
+      return null
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  async function openPdfPreview(order: PurchaseOrder) {
+    setIsPreviewOpen(true)
+    setPdfUrl(null)
+    setPdfError(null)
+    try {
+      const blob = await downloadPurchaseOrderPdf(order.id)
+      const url = URL.createObjectURL(blob)
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+      previewUrlRef.current = url
+      setPdfUrl(url)
+    } catch (err) {
+      setPdfError(
+        err instanceof Error
+          ? err.message
+          : 'No se pudo generar el PDF. El logo y la imagen del equipo se descargan de sus links web.',
+      )
+    }
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    await saveOrder()
+  }
+
+  async function handleEmitPdf() {
+    const order = savedOrder ?? (await saveOrder())
+    if (order) await openPdfPreview(order)
+  }
+
+  function handleReset() {
+    setOrderNumber('')
+    setEndUserId(null)
+    setSupplierId(null)
+    setBillingEntityId(null)
+    setAdvisorId(null)
+    setExecutiveId(null)
+    setAssetTypeId(null)
+    setPaymentMethodId(null)
+    setPaymentTermId(null)
+    setCfdiUsageId(null)
+    setBrand('')
+    setModel('')
+    setVersion('')
+    setModelYear('')
+    setColor('')
+    setSerialNumber('')
+    setEquipment('')
+    setImageUrl('')
+    setQuantity('1')
+    setUnitPrice('')
+    setDiscount('0.00')
+    setStatus('draft')
+    setSavedOrder(null)
+    setShowBanner(false)
+    setError(null)
+  }
+
+  const endUserSummary: SummaryItem[] = selectedEndUser
+    ? [
+        { label: 'RFC', value: selectedEndUser.taxId, mono: true },
+        { label: 'N.º de contrato', value: selectedEndUser.contractNumber ?? '—', mono: true },
+        { label: 'Tipo de persona', value: personTypeLabel(selectedEndUser.personType) },
+      ]
+    : []
+
+  const supplierSummary: SummaryItem[] = selectedSupplier
+    ? [
+        { label: 'RFC / Teléfono', value: `${selectedSupplier.taxId} · ${selectedSupplier.phone ?? '—'}`, mono: true },
+        { label: 'Contrato', value: selectedSupplier.contractNumber ?? '—', mono: true },
+        { label: 'Domicilio', value: selectedSupplier.address?.split('|').join(', ') ?? '—' },
+      ]
+    : []
+
+  const billingSummary: SummaryItem[] = selectedBillingEntity
+    ? [
+        {
+          label: 'Régimen fiscal',
+          value: `${selectedBillingEntity.taxRegime.code} — ${selectedBillingEntity.taxRegime.name}`,
+        },
+        {
+          label: 'Domicilio fiscal y correo',
+          value: `${selectedBillingEntity.address?.split('|').join(', ') ?? '—'} · ${selectedBillingEntity.email ?? '—'}`,
+        },
+      ]
+    : []
+
   return (
-    <section className={styles.container}>
-      <header className={styles.header}>
-        <div>
-          <h1>Nueva orden de compra</h1>
-          <p className={styles.lead}>
-            Captura la orden y emite el PDF oficial listo para firma.
-          </p>
-        </div>
-      </header>
+    <>
+      <AppBar
+        title="Captura de orden de compra"
+        subtitle="Plantilla activa: Plan b) Arrendadora"
+        actions={
+          savedOrder ? (
+            <>
+              <Button variant="secondary" onClick={handleReset}>
+                <PlusIcon size={16} />
+                <span>Nueva orden</span>
+              </Button>
+              <Button variant="accent" onClick={() => openPdfPreview(savedOrder)}>
+                <PdfIcon size={16} />
+                <span>Emitir PDF oficial</span>
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="secondary" type="submit" form={FORM_ID} disabled={isSubmitting}>
+                <SaveIcon size={16} />
+                <span>{isSubmitting ? 'Guardando…' : 'Guardar orden'}</span>
+              </Button>
+              <Button variant="accent" onClick={handleEmitPdf} disabled={isSubmitting}>
+                <PdfIcon size={16} />
+                <span>Emitir PDF oficial</span>
+              </Button>
+            </>
+          )
+        }
+      />
 
-      {error && (
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
-      )}
+      <main className={styles.main}>
+        {showBanner && savedOrder && (
+          <div className={styles.banner} role="status">
+            <div className={styles.bannerMessage}>
+              <CheckCircleIcon size={16} />
+              <span>
+                Orden guardada con fecha {formatDate(savedOrder.issuedOn)}. El PDF oficial está
+                listo para descarga.
+              </span>
+            </div>
+            <div className={styles.bannerActions}>
+              <Link className={styles.bannerLink} to={`/purchase-orders/${savedOrder.id}`}>
+                Ver la orden
+              </Link>
+              <button
+                type="button"
+                className={styles.bannerClose}
+                aria-label="Cerrar aviso"
+                onClick={() => setShowBanner(false)}
+              >
+                <CloseIcon size={16} />
+              </button>
+            </div>
+          </div>
+        )}
 
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <Card className={styles.section}>
-          <h2 className={styles.sectionTitle}>Datos de la orden</h2>
-          <div className={styles.grid}>
-            <TextField
-              label="Número de orden"
-              hint={ORDER_NUMBER_HINT}
-              value={orderNumber}
-              onChange={(event) => setOrderNumber(event.target.value)}
-              maxLength={ORDER_NUMBER_MAX_LENGTH}
-              required
-            />
-            <TextField
-              label="Fecha de emisión"
-              type="date"
-              value={issuedOn}
-              onChange={(event) => setIssuedOn(event.target.value)}
-              required
-            />
-            <TextField
-              label="Fecha programada de pago"
-              type="date"
-              value={scheduledPaymentDate}
-              onChange={(event) => setScheduledPaymentDate(event.target.value)}
-              required
-            />
-            <Select
-              label="Tipo de activo"
-              value={assetTypeId ?? ''}
-              onChange={(event) => setAssetTypeId(Number(event.target.value))}
-              required
+        {error && (
+          <div className={styles.alert} role="alert">
+            <AlertIcon size={16} />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <form id={FORM_ID} className={styles.form} onSubmit={handleSubmit}>
+          <div className={styles.columns}>
+            <fieldset className={styles.column} disabled={Boolean(savedOrder)}>
+            <Section
+              title="Datos generales de la orden"
+              description="Folio manual, fechas operativas y estatus de registro."
+              actions={
+                <Badge tone={STATUS_TONE[status]}>
+                  {STATUS_OPTIONS.find((option) => option.value === status)?.label}
+                </Badge>
+              }
             >
-              <option value="">Selecciona un tipo de activo</option>
-              {assetTypes.map((assetType) => (
-                <option key={assetType.id} value={assetType.id}>
-                  {assetType.name}
-                </option>
-              ))}
-            </Select>
-            <Select
-              label="Estatus"
-              value={status}
-              onChange={(event) => setStatus(event.target.value as PurchaseOrderStatus)}
+              <div className={styles.grid}>
+                <TextField
+                  label="Número de orden"
+                  hint={ORDER_NUMBER_HINT}
+                  mono
+                  value={orderNumber}
+                  onChange={(event) => setOrderNumber(event.target.value)}
+                  maxLength={ORDER_NUMBER_MAX_LENGTH}
+                  required
+                />
+                <Select
+                  label="Estatus"
+                  value={status}
+                  onChange={(event) => setStatus(event.target.value as PurchaseOrderStatus)}
+                >
+                  {STATUS_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </Select>
+                <TextField
+                  label="Fecha de orden"
+                  type="date"
+                  mono
+                  value={issuedOn}
+                  onChange={(event) => setIssuedOn(event.target.value)}
+                  required
+                />
+                <TextField
+                  label="Fecha programada de pago"
+                  type="date"
+                  mono
+                  value={scheduledPaymentDate}
+                  onChange={(event) => setScheduledPaymentDate(event.target.value)}
+                  required
+                />
+              </div>
+            </Section>
+
+            <Section
+              title="Participantes y datos fiscales"
+              description="Consulta de catálogos por búsqueda de texto: cliente final, proveedor, facturación y claves SAT."
             >
-              {STATUS_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </Select>
-            <div className={styles.statusPreview}>
-              <span className={styles.fieldLabel}>Estatus de la orden</span>
-              <Badge tone={STATUS_TONE[status]}>
-                {STATUS_OPTIONS.find((option) => option.value === status)?.label}
-              </Badge>
-            </div>
-          </div>
-        </Card>
+              <div className={styles.stack}>
+                <div className={styles.block}>
+                  <CatalogSelect
+                    label="Cliente final (uso del activo)"
+                    options={endUserOptions}
+                    value={endUserId}
+                    onChange={setEndUserId}
+                    loading={loadingEndUsers}
+                    required
+                    placeholder="Buscar por nombre, RFC o contrato…"
+                  />
+                  {selectedEndUser && <SummaryList items={endUserSummary} />}
+                </div>
 
-        <Card className={styles.section}>
-          <h2 className={styles.sectionTitle}>Cliente final</h2>
-          <div className={styles.grid}>
-            <CatalogSelect
-              label="Usuario final"
-              options={endUserOptions}
-              value={endUserId}
-              onChange={setEndUserId}
-              loading={loadingEndUsers}
-              required
-              placeholder="Buscar por nombre o RFC…"
-            />
-            {selectedEndUser && (
-              <dl className={styles.summary}>
-                <div>
-                  <dt>RFC</dt>
-                  <dd className="mono">{selectedEndUser.taxId}</dd>
+                <div className={styles.block}>
+                  <CatalogSelect
+                    label="Proveedor"
+                    options={supplierOptions}
+                    value={supplierId}
+                    onChange={setSupplierId}
+                    loading={loadingSuppliers}
+                    required
+                    placeholder="Buscar proveedor por razón social o RFC…"
+                  />
+                  <div className={styles.grid}>
+                    <CatalogSelect
+                      label="Asesor"
+                      options={advisorOptions}
+                      value={advisorId}
+                      onChange={setAdvisorId}
+                      placeholder="Asesor del proveedor…"
+                    />
+                    <CatalogSelect
+                      label="Ejecutivo"
+                      options={executiveOptions}
+                      value={executiveId}
+                      onChange={setExecutiveId}
+                      placeholder="Ejecutivo de la empresa…"
+                    />
+                  </div>
+                  {selectedSupplier && <SummaryList items={supplierSummary} />}
+                  {selectedAdvisor && (
+                    <p className={styles.footnote}>
+                      Asesor: {selectedAdvisor.name}
+                      {selectedAdvisor.email ? ` · ${selectedAdvisor.email}` : ''}
+                    </p>
+                  )}
+                  {selectedExecutive && (
+                    <p className={styles.footnote}>Ejecutivo: {selectedExecutive.name}</p>
+                  )}
                 </div>
-                <div>
-                  <dt>Número de contrato</dt>
-                  <dd className="mono">{selectedEndUser.contractNumber ?? '—'}</dd>
-                </div>
-                <div>
-                  <dt>Tipo de persona</dt>
-                  <dd>{selectedEndUser.personType}</dd>
-                </div>
-              </dl>
-            )}
-          </div>
-        </Card>
 
-        <Card className={styles.section}>
-          <h2 className={styles.sectionTitle}>Proveedor</h2>
-          <div className={styles.grid}>
-            <CatalogSelect
-              label="Proveedor"
-              options={supplierOptions}
-              value={supplierId}
-              onChange={setSupplierId}
-              loading={loadingSuppliers}
-              required
-              placeholder="Buscar por razón social, RFC o contrato…"
-            />
-            <CatalogSelect
-              label="Asesor"
-              options={advisorOptions}
-              value={advisorId}
-              onChange={setAdvisorId}
-              placeholder="Asesor del proveedor…"
-            />
-            <CatalogSelect
-              label="Ejecutivo"
-              options={executiveOptions}
-              value={executiveId}
-              onChange={setExecutiveId}
-              placeholder="Ejecutivo de la empresa…"
-            />
-            {selectedSupplier && (
-              <dl className={styles.summary}>
-                <div>
-                  <dt>RFC</dt>
-                  <dd className="mono">{selectedSupplier.taxId}</dd>
+                <div className={styles.block}>
+                  <CatalogSelect
+                    label="Facturar a (empresa)"
+                    options={billingEntityOptions}
+                    value={billingEntityId}
+                    onChange={setBillingEntityId}
+                    loading={loadingBillingEntities}
+                    required
+                    placeholder="Buscar razón social o RFC…"
+                  />
+                  {selectedBillingEntity && (
+                    <SummaryList items={billingSummary} columns={2} />
+                  )}
                 </div>
-                <div>
-                  <dt>Contrato</dt>
-                  <dd className="mono">{selectedSupplier.contractNumber ?? '—'}</dd>
-                </div>
-                <div>
-                  <dt>Teléfono</dt>
-                  <dd className="mono">{selectedSupplier.phone ?? '—'}</dd>
-                </div>
-              </dl>
-            )}
-          </div>
-        </Card>
 
-        <Card className={styles.section}>
-          <h2 className={styles.sectionTitle}>Facturar a</h2>
-          <div className={styles.grid}>
-            <CatalogSelect
-              label="Empresa que factura"
-              options={billingEntityOptions}
-              value={billingEntityId}
-              onChange={setBillingEntityId}
-              loading={loadingBillingEntities}
-              required
-              placeholder="Buscar por razón social o RFC…"
-            />
-            <Select label="Régimen fiscal" value="" disabled>
-              <option value="">
-                {selectedBillingEntity
-                  ? `${selectedBillingEntity.taxRegime.code} ${selectedBillingEntity.taxRegime.name}`
-                  : 'Se completa al elegir la empresa'}
-              </option>
-            </Select>
-            {selectedBillingEntity && (
-              <dl className={styles.summary}>
-                <div>
-                  <dt>RFC</dt>
-                  <dd className="mono">{selectedBillingEntity.taxId}</dd>
+                <div className={styles.grid}>
+                  <Select
+                    label="Método de pago"
+                    value={paymentMethodId ?? ''}
+                    onChange={(event) => setPaymentMethodId(Number(event.target.value))}
+                    required
+                  >
+                    <option value="">Selecciona un método de pago</option>
+                    {paymentMethods.map((method) => (
+                      <option key={method.id} value={method.id}>
+                        {method.code} {method.name}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select
+                    label="Forma de pago"
+                    value={paymentTermId ?? ''}
+                    onChange={(event) => setPaymentTermId(Number(event.target.value))}
+                    required
+                  >
+                    <option value="">Selecciona una forma de pago</option>
+                    {paymentTerms.map((term) => (
+                      <option key={term.id} value={term.id}>
+                        {term.code} {term.name}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select
+                    label="Uso de CFDI"
+                    value={cfdiUsageId ?? ''}
+                    onChange={(event) => setCfdiUsageId(Number(event.target.value))}
+                    required
+                  >
+                    <option value="">Selecciona un uso de CFDI</option>
+                    {cfdiUsages.map((usage) => (
+                      <option key={usage.id} value={usage.id}>
+                        {usage.code} {usage.name}
+                      </option>
+                    ))}
+                  </Select>
                 </div>
-                <div>
-                  <dt>Correo</dt>
-                  <dd>{selectedBillingEntity.email ?? '—'}</dd>
-                </div>
-                <div>
-                  <dt>Domicilio fiscal</dt>
-                  <dd>{selectedBillingEntity.address?.split('|').join(', ') ?? '—'}</dd>
-                </div>
-              </dl>
-            )}
-          </div>
-        </Card>
+              </div>
+            </Section>
 
-        <Card className={styles.section}>
-          <h2 className={styles.sectionTitle}>Pago y CFDI</h2>
-          <div className={styles.grid}>
-            <Select
-              label="Método de pago"
-              value={paymentMethodId ?? ''}
-              onChange={(event) => setPaymentMethodId(Number(event.target.value))}
-              required
+            <Section
+              title="Ficha del equipo"
+              description="Los 7 campos del activo y la imagen son obligatorios para emitir el PDF."
+              actions={
+                <div className={styles.assetType}>
+                  <span className={styles.assetTypeLabel}>Tipo de activo</span>
+                  <select
+                    className={styles.assetTypeSelect}
+                    value={activeAssetTypeId ?? ''}
+                    onChange={(event) => setAssetTypeId(Number(event.target.value))}
+                    required
+                    aria-label="Tipo de activo"
+                  >
+                    <option value="">Selecciona</option>
+                    {assetTypes.map((assetType) => (
+                      <option key={assetType.id} value={assetType.id}>
+                        {assetType.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              }
             >
-              <option value="">Selecciona un método de pago</option>
-              {paymentMethods.map((method) => (
-                <option key={method.id} value={method.id}>
-                  {method.code} {method.name}
-                </option>
-              ))}
-            </Select>
-            <Select
-              label="Forma de pago"
-              value={paymentTermId ?? ''}
-              onChange={(event) => setPaymentTermId(Number(event.target.value))}
-              required
+              <div className={styles.equipment}>
+                <div className={styles.grid}>
+                  <TextField
+                    label="Marca"
+                    value={brand}
+                    onChange={(event) => setBrand(event.target.value)}
+                    maxLength={BRAND_MAX_LENGTH}
+                    required
+                  />
+                  <TextField
+                    label="Unidad"
+                    value={model}
+                    onChange={(event) => setModel(event.target.value)}
+                    maxLength={MODEL_MAX_LENGTH}
+                    required
+                  />
+                  <TextField
+                    label="Versión"
+                    value={version}
+                    onChange={(event) => setVersion(event.target.value)}
+                    maxLength={VERSION_MAX_LENGTH}
+                    required
+                  />
+                  <TextField
+                    label="Año modelo"
+                    type="number"
+                    hint={MODEL_YEAR_HINT}
+                    mono
+                    min={minimumModelYear()}
+                    max={maximumModelYear()}
+                    value={modelYear}
+                    onChange={(event) => setModelYear(event.target.value)}
+                    required
+                  />
+                  <TextField
+                    label="Color"
+                    value={color}
+                    onChange={(event) => setColor(event.target.value)}
+                    maxLength={COLOR_MAX_LENGTH}
+                    required
+                  />
+                  <TextField
+                    label="Número de serie (VIN)"
+                    mono
+                    value={serialNumber}
+                    onChange={(event) => setSerialNumber(event.target.value)}
+                    maxLength={SERIAL_NUMBER_MAX_LENGTH}
+                    required
+                  />
+                  <TextArea
+                    className={styles.fullRow}
+                    label="Equipo incluido"
+                    rows={2}
+                    value={equipment}
+                    onChange={(event) => setEquipment(event.target.value)}
+                    maxLength={EQUIPMENT_MAX_LENGTH}
+                    required
+                  />
+                </div>
+
+                <div className={styles.imageColumn}>
+                  <TextField
+                    label="Link web de imagen"
+                    type="url"
+                    mono={false}
+                    leadingIcon={<LinkIcon size={16} />}
+                    hint={IMAGE_URL_HINT}
+                    value={imageUrl}
+                    onChange={(event) => setImageUrl(event.target.value)}
+                    maxLength={IMAGE_URL_MAX_LENGTH}
+                    required
+                  />
+                  <EquipmentImagePreview url={imageUrl} />
+                </div>
+              </div>
+            </Section>
+            </fieldset>
+
+          <aside className={styles.aside}>
+            <Section
+              title="Importes y cálculo"
+              description="IVA del 16 % aplicado después del descuento."
             >
-              <option value="">Selecciona una forma de pago</option>
-              {paymentTerms.map((term) => (
-                <option key={term.id} value={term.id}>
-                  {term.code} {term.name}
-                </option>
-              ))}
-            </Select>
-            <Select
-              label="Uso de CFDI"
-              value={cfdiUsageId ?? ''}
-              onChange={(event) => setCfdiUsageId(Number(event.target.value))}
-              required
-            >
-              <option value="">Selecciona un uso de CFDI</option>
-              {cfdiUsages.map((usage) => (
-                <option key={usage.id} value={usage.id}>
-                  {usage.code} {usage.name}
-                </option>
-              ))}
-            </Select>
+              <div className={styles.stack}>
+                <fieldset className={styles.amountsFieldset} disabled={Boolean(savedOrder)}>
+                  <div className={styles.amounts}>
+                    <TextField
+                      className={styles.quantity}
+                      label="Cantidad"
+                      type="number"
+                      min={1}
+                      step={1}
+                      mono
+                      value={quantity}
+                      onChange={(event) => setQuantity(event.target.value)}
+                      required
+                    />
+                    <TextField
+                      label="Precio unitario (MXN)"
+                      hint={UNIT_PRICE_HINT}
+                      mono
+                      inputMode="decimal"
+                      value={unitPrice}
+                      onChange={(event) => setUnitPrice(event.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <TextField
+                    label="Descuento (MXN)"
+                    hint={DISCOUNT_HINT}
+                    mono
+                    inputMode="decimal"
+                    value={discount}
+                    onChange={(event) => setDiscount(event.target.value)}
+                  />
+                </fieldset>
+
+                <dl className={styles.breakdown}>
+                  <div>
+                    <dt>Subtotal</dt>
+                    <dd className={styles.mono}>{formatAmount(totals.subtotal)}</dd>
+                  </div>
+                  <div>
+                    <dt>Descuento</dt>
+                    <dd className={`${styles.mono} ${styles.secondary}`}>
+                      {totals.discount > 0 ? `-${formatAmount(totals.discount)}` : formatAmount(0)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Base imponible</dt>
+                    <dd className={styles.mono}>{formatAmount(totals.taxable)}</dd>
+                  </div>
+                  <div>
+                    <dt>IVA (16 %)</dt>
+                    <dd className={styles.mono}>{formatAmount(totals.tax)}</dd>
+                  </div>
+                  <div className={styles.totalRow}>
+                    <dt>Total</dt>
+                    <dd className={styles.total}>{formatAmount(totals.total)} MXN</dd>
+                  </div>
+                </dl>
+
+                <Button variant="secondary" onClick={handleEmitPdf} disabled={isSubmitting}>
+                  <EyeIcon size={16} />
+                  Vista previa del PDF
+                </Button>
+              </div>
+            </Section>
+
+            <div className={styles.note}>
+              <InfoIcon size={16} />
+              <p>
+                Al emitir el PDF oficial, descarga el documento para enviarlo al proveedor, al
+                agente vendedor y al cliente final.
+              </p>
+            </div>
+          </aside>
           </div>
-        </Card>
+        </form>
+      </main>
 
-        <Card className={styles.section}>
-          <h2 className={styles.sectionTitle}>Ficha del equipo</h2>
-          <div className={styles.grid}>
-            <TextField
-              label="Marca"
-              value={brand}
-              onChange={(event) => setBrand(event.target.value)}
-              maxLength={BRAND_MAX_LENGTH}
-              required
-            />
-            <TextField
-              label="Unidad"
-              value={model}
-              onChange={(event) => setModel(event.target.value)}
-              maxLength={MODEL_MAX_LENGTH}
-              required
-            />
-            <TextField
-              label="Versión"
-              value={version}
-              onChange={(event) => setVersion(event.target.value)}
-              maxLength={VERSION_MAX_LENGTH}
-              required
-            />
-            <TextField
-              label="Año modelo"
-              type="number"
-              hint={MODEL_YEAR_HINT}
-              min={minimumModelYear()}
-              max={maximumModelYear()}
-              value={modelYear}
-              onChange={(event) => setModelYear(event.target.value)}
-              required
-            />
-            <TextField
-              label="Color"
-              value={color}
-              onChange={(event) => setColor(event.target.value)}
-              maxLength={COLOR_MAX_LENGTH}
-              required
-            />
-            <TextField
-              label="No. de serie"
-              value={serialNumber}
-              onChange={(event) => setSerialNumber(event.target.value)}
-              maxLength={SERIAL_NUMBER_MAX_LENGTH}
-              required
-            />
-            <TextField
-              label="Equipo"
-              value={equipment}
-              onChange={(event) => setEquipment(event.target.value)}
-              maxLength={EQUIPMENT_MAX_LENGTH}
-              required
-            />
-            <TextField
-              label="Link web de la imagen del equipo"
-              hint={IMAGE_URL_HINT}
-              type="url"
-              value={imageUrl}
-              onChange={(event) => setImageUrl(event.target.value)}
-              maxLength={IMAGE_URL_MAX_LENGTH}
-              required
-            />
-          </div>
-        </Card>
-
-        <Card className={styles.section}>
-          <h2 className={styles.sectionTitle}>Importes</h2>
-          <div className={styles.grid}>
-            <TextField
-              label="Cantidad"
-              type="number"
-              min={1}
-              step={1}
-              value={quantity}
-              onChange={(event) => setQuantity(event.target.value)}
-              required
-            />
-            <TextField
-              label="Precio unitario"
-              hint={UNIT_PRICE_HINT}
-              inputMode="decimal"
-              value={unitPrice}
-              onChange={(event) => setUnitPrice(event.target.value)}
-              required
-            />
-            <TextField
-              label="Descuento"
-              hint={DISCOUNT_HINT}
-              inputMode="decimal"
-              value={discount}
-              onChange={(event) => setDiscount(event.target.value)}
-            />
-          </div>
-
-          <dl className={styles.totals}>
-            <div>
-              <dt>Subtotal</dt>
-              <dd className="mono">{formatAmount(totals.subtotal)}</dd>
-            </div>
-            <div>
-              <dt>Descuento</dt>
-              <dd className="mono">{formatAmount(totals.discount)}</dd>
-            </div>
-            <div>
-              <dt>Base imponible</dt>
-              <dd className="mono">{formatAmount(totals.taxable)}</dd>
-            </div>
-            <div>
-              <dt>IVA (16 %)</dt>
-              <dd className="mono">{formatAmount(totals.tax)}</dd>
-            </div>
-            <div className={styles.totalRow}>
-              <dt>Total</dt>
-              <dd className="mono">{formatAmount(totals.total)}</dd>
-            </div>
-          </dl>
-        </Card>
-
-        <div className={styles.actions}>
-          <Button variant="ghost" onClick={() => navigate('/purchase-orders')}>
-            Cancelar
-          </Button>
-          <Button variant="primary" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Guardando…' : 'Guardar orden'}
-          </Button>
-        </div>
-      </form>
-    </section>
+      <PdfPreviewModal
+        open={isPreviewOpen}
+        orderNumber={savedOrder?.orderNumber ?? orderNumber}
+        pdfUrl={pdfUrl}
+        error={pdfError}
+        onClose={() => setIsPreviewOpen(false)}
+      />
+    </>
   )
+}
+
+function personTypeLabel(personType: string): string {
+  return personType === 'PF' ? 'Persona Física' : 'Persona Moral'
 }

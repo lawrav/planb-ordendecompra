@@ -1,0 +1,264 @@
+.bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  background: var(--surface-container-lowest);
+  border-block-end: 1px solid var(--outline-variant);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gutter-md);
+  max-inline-size: var(--max-width);
+  min-block-size: var(--bar-height);
+  margin-inline: auto;
+  padding-inline: var(--gutter-lg);
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: var(--gutter-md);
+  min-inline-size: 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+}
+
+.brand:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.logo {
+  display: block;
+  inline-size: auto;
+  block-size: 2rem;
+  object-fit: contain;
+}
+
+.divider {
+  inline-size: 1px;
+  block-size: 1.5rem;
+  flex-shrink: 0;
+  background: var(--outline-variant);
+}
+
+.titleBlock {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, auto) auto;
+  align-items: center;
+  column-gap: 0.375rem;
+  min-inline-size: 0;
+}
+
+.title {
+  grid-column: 1;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.subtitle {
+  grid-column: 1;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.switchButton {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+
+.switchButton:hover {
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+}
+
+.switchButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: var(--gutter-md);
+  flex-shrink: 0;
+}
+
+.account {
+  position: relative;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gutter-sm);
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius);
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.chip:hover {
+  border-color: var(--outline);
+  color: var(--on-surface);
+}
+
+.chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gutter-sm);
+}
+
+.menu {
+  position: absolute;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-start: 0;
+  z-index: 40;
+  min-inline-size: 13rem;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-lowest);
+  box-shadow: var(--shadow-overlay);
+  animation: reveal var(--motion-surface) var(--motion-ease);
+}
+
+.menuAccount {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  min-inline-size: 12rem;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menuItem:hover,
+.menuItem:focus-visible {
+  background: var(--surface-container-low);
+  outline: none;
+}
+
+.menuItemActive {
+  background: var(--surface-container);
+  font-weight: 600;
+}
+
+.menuCaption {
+  padding: 0.375rem 0.75rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--on-surface-variant);
+}
+
+@media (max-width: 1080px) {
+  .chipLabel {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .subtitle {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .inner {
+    padding-inline: var(--gutter-md);
+    gap: var(--gutter-sm);
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .logo {
+    block-size: 1.5rem;
+  }
+
+  .chipChevron {
+    display: none;
+  }
+
+  /* En móvil las acciones se muestran solo con su icono; el texto queda
+     disponible para los lectores de pantalla. */
+  .actions button > span,
+  .actions a > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .actions button,
+  .actions a {
+    padding-inline: 0.75rem;
+  }
+}

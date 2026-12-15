@@ -10,6 +10,10 @@
   box-shadow: var(--shadow-sheet);
 }
 
+.outlined {
+  border-color: var(--outline-variant);
+}
+
 .plain {
   border-color: transparent;
   background: transparent;

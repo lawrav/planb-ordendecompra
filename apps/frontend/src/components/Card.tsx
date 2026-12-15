@@ -1,7 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 import styles from './Card.module.css'
 
-export type CardVariant = 'elevated' | 'action' | 'interactive' | 'plain'
+export type CardVariant = 'elevated' | 'outlined' | 'action' | 'interactive' | 'plain'
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
   variant?: CardVariant
@@ -15,6 +15,7 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 export function Card({ variant = 'elevated', className, children, ...rest }: CardProps) {
   const variantClass = {
     elevated: styles.elevated,
+    outlined: styles.outlined,
     action: styles.action,
     interactive: styles.interactive,
     plain: styles.plain,

@@ -19,14 +19,24 @@ React + Vite + TypeScript SPA, consumed by the FastAPI backend (see the
 
 ```
 src/
-  app/        Layout, router, guards and shared app-level links
-  components/ Reusable design-system components (Button, Badge, Card, TextField, Select)
+  app/        Layout, top bar, router, guards and shared app-level links
+  components/ Reusable design-system components (Button, Badge, Card, TextField,
+             TextArea, Select, Section, SummaryList)
   features/   One folder per business domain (auth, home, users, purchase_orders)
   lib/api/    HTTP client and fetching hooks
   lib/format/ Currency and date formatters (es-MX)
   styles/     Design tokens
   types/      TS types mirroring the backend response schemas
 ```
+
+## Screens
+
+Every screen renders its own `AppBar` (`src/app/AppBar.tsx`): brand, title of
+the module, module switcher, session menu and the actions of the screen (save,
+emit PDF…). The capture screen follows the reference layout of the purchase
+order form: a two-column workspace (8/12 for the form blocks, 4/12 for the
+amounts, which stay visible while scrolling) and the official PDF preview in a
+native `<dialog>`.
 
 ## Design system
 

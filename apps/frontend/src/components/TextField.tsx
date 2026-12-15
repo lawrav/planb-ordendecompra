@@ -8,6 +8,10 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id
   required?: boolean
   /** Marks required fields with the institutional red. */
   requiredMark?: boolean
+  /** Renders the value in the monospaced face (folios, RFC, montos). */
+  mono?: boolean
+  /** Decorative icon placed at the start of the control. */
+  leadingIcon?: ReactNode
   children?: ReactNode
 }
 
@@ -21,6 +25,8 @@ export function TextField({
   error,
   required = false,
   requiredMark = true,
+  mono = false,
+  leadingIcon,
   className,
   ...rest
 }: TextFieldProps) {
@@ -38,14 +44,17 @@ export function TextField({
           </span>
         )}
       </label>
-      <input
-        {...rest}
-        id={id}
-        required={required}
-        className={[styles.input, error ? styles.invalid : ''].filter(Boolean).join(' ')}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : hint ? hintId : undefined}
-      />
+      <div className={[styles.control, leadingIcon ? styles.withIcon : ''].filter(Boolean).join(' ')}>
+        {leadingIcon && <span className={styles.icon}>{leadingIcon}</span>}
+        <input
+          {...rest}
+          id={id}
+          required={required}
+          className={[styles.input, mono ? styles.mono : ''].filter(Boolean).join(' ')}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : hint ? hintId : undefined}
+        />
+      </div>
       {error ? (
         <p id={errorId} className={styles.error} role="alert">
           {error}

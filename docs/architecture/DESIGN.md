@@ -219,3 +219,24 @@ Component implementations live as individual HTML sticker sheet files in
 - **Card** → `@components/card.html` — `card-elevated`, `card-action`, `card-interactive`, `card-interactive-2`
 - **Input Field** → `@components/input-field.html` — `input-field-text`, `input-field-icon`
 - **Select** → `@components/select.html` — `select-native`, `select-custom`
+
+### Bloques de la aplicación
+
+Piezas compuestas que arman las pantallas a partir de los componentes anteriores:
+
+| Bloque | Descripción |
+|---|---|
+| **Barra superior** (`AppBar`) | Marca, título del módulo con su subtítulo, selector de módulos, sesión del usuario y acciones de la pantalla (guardar, emitir PDF). Se mantiene fija al desplazar. |
+| **Sección** (`Section`) | Tarjeta con encabezado (título, descripción y acciones a la derecha) y cuerpo. Es el bloque base de los formularios de dos columnas. |
+| **Ficha resumen** (`SummaryList`) | Datos que el sistema completa solos al elegir un registro de catálogo: RFC, contrato, régimen fiscal, teléfono. Etiqueta pequeña sobre valor en monoespaciada. |
+| **Área de texto** (`TextArea`) | Campo multilínea para descripciones largas, con la misma etiqueta, ayuda y error que el campo de texto. |
+| **Vista previa del PDF** | Modal nativo (`<dialog>`) con el documento oficial generado por el servidor y la acción de descarga. |
+
+### Pantalla de captura de orden de compra
+
+Reproduce el formato de referencia: barra superior con las acciones, rejilla de
+dos columnas —8/12 para los bloques de captura y 4/12 para los importes, que
+permanecen a la vista al desplazar—, fichas resumen bajo cada catálogo, vista
+previa de la imagen del equipo y desglose de importes con el total destacado en
+rojo institucional. Al guardar, un aviso confirma la fecha de la orden y deja
+disponible su PDF.

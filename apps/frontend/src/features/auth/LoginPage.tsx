@@ -1,11 +1,13 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { AlertIcon } from '../../app/icons'
+import { Button } from '../../components/Button'
+import { TextField } from '../../components/TextField'
+import logo from '../../assets/planb-logo.png'
 import { useAuth } from '../../lib/auth/AuthContext'
 import styles from './LoginPage.module.css'
 
 export function LoginPage() {
-  const usernameId = useId()
-  const passwordId = useId()
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -31,49 +33,51 @@ export function LoginPage() {
   }
 
   return (
-    <section className={styles.container}>
-      <h1>Iniciar sesión</h1>
+    <main className={styles.page}>
+      <div className={styles.card}>
+        <img src={logo} alt="Plan b) Arrendadora" className={styles.logo} height={40} />
 
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <div className={styles.field}>
-          <label htmlFor={usernameId}>Usuario</label>
-          <input
-            id={usernameId}
+        <div className={styles.heading}>
+          <h1 className={styles.title}>Iniciar sesión</h1>
+          <p className={styles.lead}>Accede con tu cuenta de Plan b) Arrendadora.</p>
+        </div>
+
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <TextField
+            label="Usuario"
             name="username"
             type="text"
             autoComplete="username"
             autoCorrect="off"
             autoCapitalize="off"
             spellCheck={false}
-            required
             value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            onChange={(event) => setUsername(event.target.value)}
+            required
           />
-        </div>
 
-        <div className={styles.field}>
-          <label htmlFor={passwordId}>Contraseña</label>
-          <input
-            id={passwordId}
+          <TextField
+            label="Contraseña"
             name="password"
             type="password"
             autoComplete="current-password"
-            required
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(event) => setPassword(event.target.value)}
+            required
           />
-        </div>
 
-        {error && (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        )}
+          {error && (
+            <p className={styles.error} role="alert">
+              <AlertIcon size={16} />
+              {error}
+            </p>
+          )}
 
-        <button type="submit" data-variant="primary" disabled={isSubmitting}>
-          {isSubmitting ? 'Entrando…' : 'Iniciar sesión'}
-        </button>
-      </form>
-    </section>
+          <Button type="submit" variant="primary" disabled={isSubmitting}>
+            {isSubmitting ? 'Entrando…' : 'Iniciar sesión'}
+          </Button>
+        </form>
+      </div>
+    </main>
   )
 }

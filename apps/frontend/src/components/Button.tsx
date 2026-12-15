@@ -4,18 +4,11 @@ import styles from './Button.module.css'
 export type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'ghost' | 'danger'
 export type ButtonSize = 'sm' | 'md'
 
-const variantClass: Record<ButtonVariant, string> = {
-  primary: styles.primary,
-  secondary: styles.secondary,
-  accent: styles.accent,
-  ghost: styles.ghost,
-  danger: styles.danger,
-}
-
 /**
- * Botón del sistema de diseño. El rojo institucional (`accent`) es el tercer
- * nivel de énfasis: se reserva para acciones críticas, no para el botón
- * principal de cada pantalla.
+ * Botón del sistema de diseño. El color lo define el atributo `data-variant`
+ * (ver `index.css`); el rojo institucional (`accent`) es el tercer nivel de
+ * énfasis: se reserva para acciones críticas, no para el botón principal de
+ * cada pantalla.
  */
 export function Button({
   variant = 'secondary',
@@ -33,7 +26,7 @@ export function Button({
       {...rest}
       data-variant={variant}
       data-size={size}
-      className={[styles.button, variantClass[variant], className].filter(Boolean).join(' ')}
+      className={[styles.button, className].filter(Boolean).join(' ')}
     >
       {children}
     </button>

@@ -1,68 +1,160 @@
-.container {
-  padding: 3rem 2rem;
-  text-align: center;
+.main {
+  max-inline-size: var(--max-width);
+  margin-inline: auto;
+  padding: var(--gutter-xl) var(--gutter-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-xl);
+}
 
-  & h1 {
-    font-size: 2.5rem;
-    letter-spacing: -1px;
-  }
+.page {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter-xl) var(--gutter-lg);
+}
+
+.authCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gutter-md);
+  inline-size: min(26rem, 100%);
+  padding: 2.5rem 2rem;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-lowest);
+  box-shadow: var(--shadow-sheet);
+  text-align: center;
+}
+
+.authLogo {
+  inline-size: auto;
+}
+
+.authTitle {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 2rem;
+  letter-spacing: -0.015em;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-xs);
+}
+
+.greeting {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 2rem;
+  letter-spacing: -0.015em;
 }
 
 .lead {
-  margin-block: 0.75rem 2rem;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
 }
 
 .cta {
-  display: inline-block;
-  padding: 0.65rem 1.75rem;
-  border-radius: 8px;
-  background: var(--accent);
-  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gutter-sm);
+  padding: 0.625rem 1.5rem;
+  margin-block-start: var(--gutter-sm);
+  border-radius: var(--radius);
+  background: var(--tertiary);
+  color: var(--on-tertiary);
+  font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
+  transition: background-color var(--motion-state) ease-out;
+}
+
+.cta:hover {
+  background: var(--brand-red);
+}
+
+.cta:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .grid {
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: var(--gutter-lg);
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
-  gap: 1.5rem;
-}
-
-.cardLink {
-  display: block;
-  height: 100%;
-  color: inherit;
-  text-decoration: none;
-  border-radius: 12px;
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+  list-style: none;
 }
 
 .card {
-  box-sizing: border-box;
-  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-sm);
+  block-size: 100%;
   padding: 1.5rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  text-align: start;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  text-decoration: none;
   transition:
-    border-color 0.15s,
-    transform 0.15s;
-
-  & h2 {
-    margin-block-end: 0.5rem;
-  }
+    border-color var(--motion-state) ease-out,
+    background-color var(--motion-state) ease-out;
 }
 
-.cardLink:hover .card {
-  border-color: var(--accent-border);
-  transform: translateY(-2px);
+.card:hover {
+  border-color: var(--on-surface-variant);
+  background: var(--surface-container-lowest);
+}
+
+.card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.cardIcon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-container);
+  color: var(--primary);
+}
+
+.cardTitle {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
+.cardText {
+  flex: 1;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.cardCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+@media (max-width: 767px) {
+  .main {
+    padding: var(--gutter-lg) var(--gutter-md);
+  }
 }

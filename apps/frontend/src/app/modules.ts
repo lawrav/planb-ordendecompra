@@ -6,7 +6,7 @@ export interface AppModule {
   path: string
   title: string
   description: string
-  icon: ComponentType
+  icon: ComponentType<{ size?: number }>
   requiredRole?: string
   requiredPermission?: string
 }

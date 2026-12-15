@@ -1,7 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { AppBar } from '../../app/AppBar'
+import { PlusIcon, SearchIcon } from '../../app/icons'
 import { createUser, disableUser, listRoles, listUsers, updateUser } from '../../lib/api/users'
 import { useApiQuery } from '../../lib/api/useApiQuery'
 import { useAuth } from '../../lib/auth/AuthContext'
+import { formatDateTime } from '../../lib/format/date'
 import type { Role, User } from '../../types/users'
 import { RolePicker } from './RolePicker'
 import styles from './UsersPage.module.css'
@@ -131,138 +134,156 @@ export function UsersPage() {
   const totalPages = data ? Math.max(1, Math.ceil(data.totalItems / data.size)) : 1
 
   return (
-    <section className={styles.container}>
-      <div className={styles.header}>
-        <h1>Usuarios</h1>
-        {isAdmin && (
-          <button type="button" data-variant="primary" onClick={openCreateDialog}>
-            Nuevo usuario
-          </button>
-        )}
-      </div>
-
-      <div className={styles.toolbar}>
-        <input
-          className={styles.filter}
-          type="search"
-          placeholder="Filtrar por usuario…"
-          aria-label="Filtrar por usuario"
-          value={nameInput}
-          onChange={(e) => setNameInput(e.target.value)}
-        />
-      </div>
-
-      {actionError && (
-        <p className={styles.error} role="alert">
-          {actionError}
-        </p>
-      )}
-
-      {isLoading && <p className={styles.muted}>Cargando…</p>}
-      {error && <p className={styles.error}>{error.message}</p>}
-
-      {data && (
-        <>
-          <div className={styles.tableWrapper} tabIndex={0} role="region" aria-label="Usuarios">
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Usuario</th>
-                  <th>Correo</th>
-                  <th>Roles</th>
-                  <th>Estatus</th>
-                  <th>Alta</th>
-                  <th>
-                    <span className={styles.srOnly}>Acciones</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.items.map((user) => (
-                  <tr key={user.id}>
-                    <td className={styles.username}>{user.username}</td>
-                    <td className={user.email ? undefined : styles.muted}>{user.email ?? '—'}</td>
-                    <td>
-                      {user.roles.length === 0 ? (
-                        <span className={styles.muted}>—</span>
-                      ) : (
-                        <ul className={styles.pills}>
-                          {user.roles.map((role) => (
-                            <li key={role} className={styles.pill}>
-                              {role}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </td>
-                    <td>
-                      <span
-                        className={`${styles.badge} ${user.isActive ? styles.badgeActive : styles.badgeDisabled}`}
-                      >
-                        {user.isActive ? 'Activo' : 'Desactivado'}
-                      </span>
-                    </td>
-                    <td className={styles.muted}>{new Date(user.createdAt).toLocaleString()}</td>
-                    <td className={styles.actions}>
-                      {(isAdmin || currentUser?.userId === user.id) && (
-                        <button
-                          type="button"
-                          data-size="sm"
-                          onClick={() => openEditDialog(user)}
-                        >
-                          Edit
-                        </button>
-                      )}
-                      {isAdmin && user.isActive && (
-                        <button
-                          type="button"
-                          data-size="sm"
-                          data-variant="ghost"
-                          onClick={() => openDisableDialog(user)}
-                        >
-                          Desactivar
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-                {data.items.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className={styles.muted}>
-                      No hay usuarios que coincidan con la búsqueda.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          <div className={styles.pagination}>
-            <button
-              type="button"
-              data-size="sm"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
-            >
-              Anterior
+    <>
+      <AppBar
+        title="Usuarios"
+        subtitle="Cuentas, roles y permisos del equipo"
+        actions={
+          isAdmin ? (
+            <button type="button" data-variant="primary" onClick={openCreateDialog}>
+              <PlusIcon size={16} />
+              <span>Nuevo usuario</span>
             </button>
-            <span>
-              Página {data.page} de {totalPages}
+          ) : undefined
+        }
+      />
+
+      <main className={styles.main}>
+        <div className={styles.toolbar}>
+          <div className={styles.search}>
+            <span className={styles.searchIcon} aria-hidden="true">
+              <SearchIcon size={16} />
             </span>
-            <button
-              type="button"
-              data-size="sm"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Siguiente
-            </button>
+            <input
+              className={styles.filter}
+              type="search"
+              placeholder="Filtrar por usuario…"
+              aria-label="Filtrar por usuario"
+              value={nameInput}
+              onChange={(e) => setNameInput(e.target.value)}
+            />
           </div>
-        </>
-      )}
+        </div>
+
+        {actionError && (
+          <p className={styles.error} role="alert">
+            {actionError}
+          </p>
+        )}
+
+        {isLoading && <p className={styles.muted}>Cargando…</p>}
+        {error && <p className={styles.error}>{error.message}</p>}
+
+        {data && (
+          <>
+            <div
+              className={styles.tableWrapper}
+              tabIndex={0}
+              role="region"
+              aria-label="Usuarios"
+            >
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Usuario</th>
+                    <th>Correo</th>
+                    <th>Roles</th>
+                    <th>Estatus</th>
+                    <th>Alta</th>
+                    <th>
+                      <span className={styles.srOnly}>Acciones</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.items.map((user) => (
+                    <tr key={user.id}>
+                      <td className={styles.username}>{user.username}</td>
+                      <td className={user.email ? undefined : styles.muted}>{user.email ?? '—'}</td>
+                      <td>
+                        {user.roles.length === 0 ? (
+                          <span className={styles.muted}>—</span>
+                        ) : (
+                          <ul className={styles.pills}>
+                            {user.roles.map((role) => (
+                              <li key={role} className={styles.pill}>
+                                {role}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </td>
+                      <td>
+                        <span
+                          className={`${styles.badge} ${user.isActive ? styles.badgeActive : styles.badgeDisabled}`}
+                        >
+                          {user.isActive ? 'Activo' : 'Desactivado'}
+                        </span>
+                      </td>
+                      <td className={styles.muted}>{formatDateTime(user.createdAt)}</td>
+                      <td className={styles.actions}>
+                        {(isAdmin || currentUser?.userId === user.id) && (
+                          <button
+                            type="button"
+                            data-size="sm"
+                            onClick={() => openEditDialog(user)}
+                          >
+                            Editar
+                          </button>
+                        )}
+                        {isAdmin && user.isActive && (
+                          <button
+                            type="button"
+                            data-size="sm"
+                            data-variant="ghost"
+                            onClick={() => openDisableDialog(user)}
+                          >
+                            Desactivar
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {data.items.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className={styles.muted}>
+                        No hay usuarios que coincidan con la búsqueda.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className={styles.pagination}>
+              <button
+                type="button"
+                data-size="sm"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => p - 1)}
+              >
+                Anterior
+              </button>
+              <span>
+                Página {data.page} de {totalPages}
+              </span>
+              <button
+                type="button"
+                data-size="sm"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Siguiente
+              </button>
+            </div>
+          </>
+        )}
+      </main>
 
       <dialog ref={createDialogRef} className={styles.dialog} aria-labelledby="create-user-title">
-        <h2 id="create-user-title">Nuevo usuario</h2>
+        <h2 id="create-user-title" className={styles.dialogTitle}>
+          Nuevo usuario
+        </h2>
         <p className={styles.requiredNote}>
           <RequiredMark /> Required fields
         </p>
@@ -285,7 +306,9 @@ export function UsersPage() {
       </dialog>
 
       <dialog ref={editDialogRef} className={styles.dialog} aria-labelledby="edit-user-title">
-        <h2 id="edit-user-title">Editar {editingUser?.username}</h2>
+        <h2 id="edit-user-title" className={styles.dialogTitle}>
+          Editar {editingUser?.username}
+        </h2>
         <form
           className={styles.form}
           onSubmit={handleEditSubmit}
@@ -324,8 +347,12 @@ export function UsersPage() {
         className={styles.dialog}
         aria-labelledby="disable-user-title"
       >
-        <h2 id="disable-user-title">¿Desactivar a {disablingUser?.username}?</h2>
-        <p>Este usuario ya no podrá iniciar sesión. La acción no borra su registro.</p>
+        <h2 id="disable-user-title" className={styles.dialogTitle}>
+          ¿Desactivar a {disablingUser?.username}?
+        </h2>
+        <p className={styles.dialogText}>
+          Este usuario ya no podrá iniciar sesión. La acción no borra su registro.
+        </p>
         <div className={styles.dialogActions}>
           <button
             type="button"
@@ -336,14 +363,14 @@ export function UsersPage() {
               setDisablingUser(null)
             }}
           >
-            Cancel
+            Cancelar
           </button>
           <button type="button" data-variant="danger" onClick={handleConfirmDisable}>
-            Disable
+            Desactivar
           </button>
         </div>
       </dialog>
-    </section>
+    </>
   )
 }
 
@@ -377,7 +404,7 @@ function UserFormFields({
     <>
       {showUsername && (
         <div className={styles.field}>
-          <label htmlFor={usernameId}>
+          <label htmlFor={usernameId} className={styles.label}>
             Usuario <RequiredMark />
           </label>
           <input
@@ -401,7 +428,9 @@ function UserFormFields({
         </div>
       )}
       <div className={styles.field}>
-        <label htmlFor={emailId}>Email</label>
+        <label htmlFor={emailId} className={styles.label}>
+          Correo
+        </label>
         <input
           id={emailId}
           name="email"
@@ -417,7 +446,7 @@ function UserFormFields({
       </div>
       {showPassword && (
         <div className={styles.field}>
-          <label htmlFor={passwordId}>
+          <label htmlFor={passwordId} className={styles.label}>
             Contraseña{passwordRequired ? ' ' : ' (déjala vacía para conservarla) '}
             {passwordRequired && <RequiredMark />}
           </label>
