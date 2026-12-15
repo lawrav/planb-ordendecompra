@@ -46,14 +46,17 @@ funcionalidad propia de PlanB es el módulo de órdenes de compra.
   administración de usuarios, roles y permisos; bootstrap de usuario admin.
   *Ya implementado.*
 - **Catálogos base** (pendiente): proveedores, clientes finales (identificados
-  por su RFC y con su número de contrato), empresas a las que se factura,
-  asesores, ejecutivos, forma de pago, uso de CFDI y tipo de activo.
-- **Captura de la orden de compra** (pendiente): un solo equipo por orden con
-  su link web de imagen, precios y totales, nota y número consecutivo.
+  por su RFC y con su número de contrato), datos fiscales de las empresas que
+  facturan, asesores, ejecutivos y catálogos fiscales oficiales (forma de
+  pago, uso de CFDI, régimen fiscal).
+- **Captura de la orden de compra** (pendiente): número de orden capturado a
+  mano, un solo equipo por orden con su link web de imagen, precios, IVA del
+  16 % y totales.
 - **Emisión del PDF** (pendiente): formato oficial con plantilla configurable
-  (logo y datos de la empresa), espacio en blanco para firma y pie de página.
-- **Historial por cliente** (pendiente): lista de órdenes de compra de cada
-  cliente final, con re-descarga del PDF.
+  (logo y datos de la empresa), espacio en blanco para firma y pie de página;
+  se distribuye a proveedor, agente vendedor y cliente final.
+- **Historial por cliente** (pendiente): lista de órdenes de compra, visible
+  solo para el perfil del director general, con re-descarga del PDF.
 
 ## Requirements
 

@@ -40,7 +40,9 @@ Reglas específicas del dominio:
   - cliente final / usuario final → `end_user` (su identificador es su RFC,
     campo `tax_id`)
   - proveedor → `supplier`
-  - empresa que factura ("Facturar a") → `billing_entity`
+  - empresa que factura ("Facturar a") → `billing_entity` (razón social →
+    `legal_name`; régimen fiscal → `tax_regime`; domicilio fiscal →
+    `fiscal_address`)
   - asesor del proveedor → `advisor`
   - ejecutivo de la empresa → `company_executive`
   - tipo de activo → `asset_type` (equipo, maquinaria, vehículo de
@@ -50,18 +52,32 @@ Reglas específicas del dominio:
     incluido → `equipment`
   - imagen del producto → `image_url` (link web de una imagen)
   - número de contrato → `contract_number`
-  - número de orden → `order_number`; fecha de la orden → `issued_on`
+  - número de orden → `order_number` (**capturado a mano** por el usuario);
+    fecha de la orden → `issued_on`
   - método de pago → `payment_method`; forma de pago → `payment_term`; uso de
-    CFDI → `cfdi_usage`
+    CFDI → `cfdi_usage`; régimen fiscal → `tax_regime`
   - fecha programada de pago → `scheduled_payment_date`
-  - subtotal → `subtotal`; descuento → `discount`; total → `total`
-  - nota → `notes`
-- Cada orden tiene **un solo equipo** y una **imagen** (link web).
+  - subtotal → `subtotal`; descuento → `discount`; base imponible →
+    `taxable_amount`; IVA → `tax_amount` (**16 % fijo**); total → `total`
+  - nota → `notes`; estatus → `status` (borrador, enviada, autorizada,
+    cancelada; se guarda como dato, sin flujo de aprobación)
+- Los catálogos fiscales (método de pago, forma de pago, uso de CFDI, régimen
+  fiscal) se siembran con las **listas oficiales de las normas fiscales
+  mexicanas** (catálogos del SAT).
+- Cada orden tiene **un solo equipo** y una **imagen** (link web); los siete
+  campos de la ficha del equipo (marca, unidad, versión, año modelo, color,
+  no. de serie y equipo) son obligatorios.
 - El PDF se arma en el backend a partir de una **plantilla configurable**
   (logo, nombre, dirección y correo de la empresa). El logo y las imágenes se
   descargan de sus links web al generar el documento.
 - El PDF deja un **espacio en blanco para la firma** (no se captura imagen de
   firma).
+- El texto estándar de confirmación y la nota son **fijos**.
+- La orden se imprime en PDF y se distribuye al proveedor, al agente vendedor
+  y al cliente final; el proveedor y el cliente final **no acceden al
+  sistema**.
+- El **historial de órdenes de compra es privado**: solo lo consulta el perfil
+  del director general.
 - Los datos que se repiten (proveedores, clientes finales, empresas que
   facturan, asesores, ejecutivos, formas de pago, usos de CFDI, tipos de
   activo) viven en **catálogos** y se eligen al capturar la orden.
