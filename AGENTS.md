@@ -64,6 +64,14 @@ Reglas específicas del dominio:
 - Los catálogos fiscales (método de pago, forma de pago, uso de CFDI, régimen
   fiscal) se siembran con las **listas oficiales de las normas fiscales
   mexicanas** (catálogos del SAT).
+- En la versión 1 los catálogos se administran **directamente en la base de
+  datos** (sin pantallas de alta/edición en la app); la app solo los consulta.
+- En la versión 1 el único tipo de activo es **Auto**; el modelo de la ficha
+  queda preparado para que cada tipo de activo defina sus campos.
+- La distribución del PDF es **externa**: la app solo lo descarga.
+- El número de orden (`order_number`) es captura manual y **puede repetirse**;
+  el IVA es **16 % fijo**, aplicado **después del descuento**; el año modelo
+  admite como máximo **diez años hacia atrás**.
 - Cada orden tiene **un solo equipo** y una **imagen** (link web); los siete
   campos de la ficha del equipo (marca, unidad, versión, año modelo, color,
   no. de serie y equipo) son obligatorios.

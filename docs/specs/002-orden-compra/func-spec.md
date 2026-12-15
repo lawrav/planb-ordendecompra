@@ -1,38 +1,43 @@
 ---
-version: 1.1.0
+version: 1.2.0
 updated: 2026-12-14
 ---
 
 # orden-compra — Especificación funcional
 
-> **Estado: v1.1 — cerrado con el cliente.** Definido a partir del PDF de
+> **Estado: v1.2 — cerrado con el cliente.** Definido a partir del PDF de
 > referencia [`reference/26009-orden-de-compra.pdf`](reference/26009-orden-de-compra.pdf)
 > (Orden de compra 531 de FQ Leasing) y de las decisiones del cliente.
-> Los puntos marcados con **[POR CONFIRMAR]** siguen abiertos.
+> No quedan puntos pendientes.
 
 ## Descripción general
 
-La aplicación permite capturar una **orden de compra** de un activo (equipo,
-maquinaria, vehículo de transporte o auto de lujo) y emitirla como **PDF con
-el formato oficial de la arrendadora**. Cada orden va dirigida a un **cliente
-final** (quien va a usar el activo), identificado por su **RFC**, y guarda su
-**número de contrato**. El número de orden lo captura el usuario a mano. El
-documento generado replica la estructura del PDF de referencia: encabezado con
-el logo y los datos de la empresa, bloque de proveedor, bloque de "Facturar
-a", datos del cliente final, ficha del equipo con su imagen, tabla de
-importes, nota, espacio de firma y pie de página.
+La aplicación permite capturar una **orden de compra** de un activo y emitirla
+como **PDF con el formato oficial de la arrendadora**. Cada orden va dirigida
+a un **cliente final** (quien va a usar el activo), identificado por su
+**RFC**, y guarda su **número de contrato**. El número de orden lo captura el
+usuario a mano y puede repetirse. El documento generado replica la estructura
+del PDF de referencia: encabezado con el logo y los datos de la empresa,
+bloque de proveedor, bloque de "Facturar a", datos del cliente final, ficha
+del equipo con su imagen, tabla de importes, nota, espacio de firma y pie de
+página.
 
-La orden se imprime en PDF y se distribuye a varias personas: el **proveedor**,
-el **agente vendedor** y el **cliente final**. El **historial de órdenes de
-compra** (la lista) es privado y solo lo consulta el **perfil del director
-general** de la empresa.
+La orden se imprime en PDF y se reparte por fuera del sistema: el usuario
+descarga el PDF y lo envía al **proveedor**, al **agente vendedor** y al
+**cliente final**. El **historial de órdenes de compra** (la lista) es privado
+y solo lo consulta el **perfil del director general** de la empresa.
 
-Todo lo que se repite (proveedores, clientes finales, datos fiscales de las
+Los datos que se repiten (proveedores, clientes finales, datos fiscales de las
 empresas que facturan, asesores, ejecutivos, formas de pago, usos de CFDI,
-tipos de activo) se registra una vez en **catálogos** y después se elige con un
-desplegable al capturar la orden, para no volver a escribirlo a mano. Los
-catálogos fiscales se siembran con las **listas oficiales de las normas
-fiscales de México**.
+régimen fiscal y tipo de activo) viven en **catálogos**. En la versión 1 los
+catálogos **se administran directamente en la base de datos**, fuera de la
+aplicación; la app solo los consulta para alimentar los desplegables del
+formulario. Los catálogos fiscales se siembran con las **listas oficiales de
+las normas fiscales de México**.
+
+La versión 1 maneja **un solo tipo de activo: Auto**. La ficha del equipo
+pide sus siete campos siempre, y el diseño queda preparado para que, más
+adelante, cada tipo de activo defina sus propios campos.
 
 El PDF se arma a partir de una **plantilla configurable**: el logo, el nombre
 de la empresa, la dirección y el correo del pie se toman de la configuración,
@@ -42,17 +47,17 @@ de modo que la misma aplicación sirve para más de una marca.
 
 ### Catálogos base
 
-El usuario administra los catálogos que alimentan el formulario. El catálogo
-de **proveedores** guarda razón social, RFC, dirección, teléfono, asesor,
-correo del asesor, contrato y ejecutivo; el de **clientes finales** guarda
-nombre, RFC (su identificador), número de contrato y tipo de persona (física o
-moral); el de **datos fiscales de las empresas** guarda razón social, RFC,
-régimen fiscal, domicilio fiscal y correo, y es el que alimenta el bloque
-"Facturar a"; el de **asesores** y el de **ejecutivos** guardan nombre y
-correo. Los catálogos de **método de pago**, **forma de pago** y **uso de CFDI**
-se cargan con las listas oficiales fiscales mexicanas y se seleccionan de
-esa lista. Cada catálogo se consulta en una lista con búsqueda por texto, y
-desde ahí se da de alta o se edita un registro.
+Los catálogos se cargan y se mantienen **directamente en la base de datos**:
+no hay pantallas de alta ni de edición dentro de la aplicación en esta
+versión. El catálogo de **proveedores** guarda razón social, RFC, dirección,
+teléfono, asesor, correo del asesor, contrato y ejecutivo; el de **clientes
+finales** guarda nombre, RFC (su identificador), número de contrato y tipo de
+persona (física o moral); el de **datos fiscales de las empresas** guarda razón
+social, RFC, régimen fiscal, domicilio fiscal y correo, y es el que alimenta
+el bloque "Facturar a"; el de **asesores** y el de **ejecutivos** guardan
+nombre y correo. Los catálogos de **método de pago**, **forma de pago**, **uso
+de CFDI** y **régimen fiscal** se cargan con las listas oficiales fiscales
+mexicanas. Cada catálogo se consulta en el formulario con búsqueda por texto.
 
 ### Captura de la orden de compra
 
@@ -62,29 +67,31 @@ fecha, forma de pago, uso de CFDI, tipo de activo, fecha programada de pago y
 la ficha del equipo con su link web de imagen. La orden guarda **un solo
 equipo**, como en el PDF de referencia, y **todos los campos de la ficha del
 equipo son obligatorios**: marca, unidad, versión, año modelo, color, número
-de serie y equipo. El sistema aplica el **IVA del 16 %** y calcula el importe
-de la partida, el subtotal, el descuento y el total. La orden guarda un
-**estatus** —borrador, enviada, autorizada o cancelada— que se registra
-únicamente como dato, sin disparando notificaciones ni flujos de aprobación.
-Al guardar la orden se le asigna la fecha y queda disponible su PDF.
+de serie y equipo. El año modelo admite como máximo diez años hacia atrás.
+El sistema aplica el **IVA del 16 % sobre el importe después del descuento** y
+calcula el importe de la partida, el subtotal, el descuento, la base
+imponible, el IVA y el total. La orden guarda un **estatus** —borrador,
+enviada, autorizada o cancelada— que se registra únicamente como dato, sin
+disparar notificaciones ni flujos de aprobación. Al guardar la orden se le
+asigna la fecha y queda disponible su PDF.
 
-### Emisión y distribución del PDF
+### Emisión del PDF
 
 El sistema genera el PDF de la orden a partir de la plantilla configurable: el
 logo y los datos de la empresa, el título "Orden de compra", la fecha y el
 número de la orden; el bloque del proveedor con su RFC, dirección, teléfono,
 asesor, correo, contrato y ejecutivo; el bloque de "Facturar a" con los datos
-fiscales de la empresa elegida, con su RFC, domicilio fiscal y correo; el
-método y la forma de pago y el uso de CFDI; el texto estándar de
-confirmación, que es fijo; la fecha programada de pago; los datos del cliente
-final con su RFC y su número de contrato; la ficha del equipo (marca, unidad,
-versión, año modelo, color, número de serie, equipo incluido) con la imagen
-del producto; la tabla de importes con el IVA y los totales; la nota, que
-también es fija; el nombre de quien solicitó y el espacio de firma en blanco;
-y el pie con la fecha y hora de impresión, la dirección y el correo de la
-empresa. La imagen del equipo y el logo se obtienen de un link web, por lo que
-el PDF se arma con las imágenes descargadas de esas direcciones. El PDF
-impreso se entrega al proveedor, al agente vendedor y al cliente final.
+fiscales de la empresa elegida: razón social, RFC, régimen fiscal, domicilio
+fiscal y correo; el método y la forma de pago y el uso de CFDI; el texto
+estándar de confirmación, que es fijo; la fecha programada de pago; los datos
+del cliente final con su RFC y su número de contrato; la ficha del equipo
+(marca, unidad, versión, año modelo, color, número de serie, equipo
+incluido) con la imagen del producto; la tabla de importes con el IVA y los
+totales; la nota, que también es fija; el nombre de quien solicitó y el
+espacio de firma en blanco; y el pie con la fecha y hora de impresión, la
+dirección y el correo de la empresa. La imagen del equipo y el logo se
+obtienen de un link web, por lo que el PDF se arma con las imágenes
+descargadas de esas direcciones.
 
 ### Historial de órdenes de compra
 
@@ -106,7 +113,7 @@ Los ejemplos de la columna "PDF de referencia" son los valores del documento
 | Logo y datos de la empresa | LEASING / FQ INVEST | Vienen de la plantilla configurable, no se capturan por orden |
 | Título | Orden de compra | Fijo |
 | Fecha | 11/09/2026 | Fecha de emisión de la orden, formato dd/mm/aaaa; la asigna el sistema al guardar |
-| Nº de orden | 531 | **Lo captura el usuario a mano**; obligatorio. Se recomienda que no se repita **[POR CONFIRMAR]** |
+| Nº de orden | 531 | **Lo captura el usuario a mano**; obligatorio. **Puede repetirse** |
 
 ### Bloque de proveedor (catálogo de proveedores)
 
@@ -127,7 +134,7 @@ Los ejemplos de la columna "PDF de referencia" son los valores del documento
 |---|---|---|
 | Facturar a | FQ INVEST S.A. de C.V. | Se elige del catálogo de datos fiscales de empresas |
 | R.F.C. | FIN210524NV5 | Del registro seleccionado |
-| Régimen fiscal | *no aparece en el PDF* | **Dato fiscal del catálogo**; se carga con la lista oficial del SAT (601–606) y se imprime en el bloque **[POR CONFIRMAR]** |
+| Régimen fiscal | *no aparece en el PDF* | **Se imprime** en el bloque; dato fiscal del catálogo, con la lista oficial del SAT (601–606) |
 | Domicilio fiscal | Av. Moctezuma 3515 Planta baja / Hotel Presidente Local 4D / Col. Cd. del Sol 45050 / Zapopan, Jalisco | Del registro seleccionado (calle, número, interior, colonia, CP, municipio, estado, país) |
 | Correo | direccion@fqleasing.mx | Del registro seleccionado |
 | Método de pago | PPD | Catálogo oficial: PPD (pago en parcialidades o diferido) o PUE (pago único) |
@@ -152,19 +159,19 @@ Los ejemplos de la columna "PDF de referencia" son los valores del documento
 
 ### Ficha del equipo (un solo equipo por orden)
 
-Todos los campos de la ficha son **obligatorios**.
+Todos los campos de la ficha son **obligatorios**, en la versión 1.
 
 | Campo | PDF de referencia | Reglas |
 |---|---|---|
 | Marca | LAND ROVER | Obligatorio |
 | Unidad | DEFENDER | Obligatorio |
 | Versión | 110 L663 4.4 V8 P8S AWD 5DR SWB OCTA | Obligatorio |
-| Año modelo | 2026 | Obligatorio, cuatro dígitos **[POR CONFIRMAR]** rango |
+| Año modelo | 2026 | Obligatorio, cuatro dígitos, **máximo diez años hacia atrás** (no puede ser anterior a año actual − 10) |
 | Color | Sargasso Blue | Obligatorio |
 | No. de serie | SALEA7B92T2636850 | Obligatorio |
 | Equipo | El propio de la versión | Obligatorio: describe el equipo incluido con la unidad |
 | Imagen del producto | foto del Defender | **Link web (URL) de una imagen**; el sistema la descarga al generar el PDF |
-| Tipo de activo | *no aparece como campo propio* | Catálogo: equipo, maquinaria, vehículo de transporte, auto de lujo |
+| Tipo de activo | *no aparece como campo propio* | Catálogo: en la versión 1 solo **Auto**; el modelo queda preparado para que cada tipo defina sus campos |
 
 ### Importes
 
@@ -174,9 +181,9 @@ Todos los campos de la ficha son **obligatorios**.
 | Precio/Uni. | $5,300,000.00 | Importe con dos decimales y signo de pesos |
 | Total de la partida | $5,300,000.00 | Cantidad × precio unitario, calculado por el sistema |
 | Subtotal | $5,300,000.00 | Suma de los totales de las partidas |
-| Descuento | $0.00 | Importe capturado; se resta del subtotal |
+| Descuento | $0.00 | Importe capturado |
 | Base imponible | *no aparece en el PDF* | Subtotal − descuento |
-| IVA | *no aparece en el PDF* | **16 % de la base imponible**, calculado por el sistema |
+| IVA | *no aparece en el PDF* | **16 % de la base imponible**, es decir, aplicado **después** del descuento |
 | Total | $5,300,000.00 | Base imponible + IVA |
 
 ### Cierre y pie de página
@@ -192,44 +199,45 @@ Todos los campos de la ficha son **obligatorios**.
 
 ## Catálogos y sus valores
 
+En la versión 1 todos los catálogos se administran **directamente en la base
+de datos**; la app solo los consulta.
+
 | Catálogo | Valores de arranque | Notas |
 |---|---|---|
 | Proveedores | MABER MOTORS SAPI DE CV · RFC MMO1808067L7 | Se dan de alta los que PlanB use |
 | Clientes finales (ID = RFC) | VICTOR MANUEL GUERRERO GONZALEZ · RFC GUGV720701FB8 · PF · contrato 26009 | Cada cliente guarda su número de contrato |
-| Datos fiscales de empresas | FQ INVEST S.A. de C.V. · RFC FIN210524NV5 | Campos: razón social, RFC, régimen fiscal, domicilio fiscal, correo |
+| Datos fiscales de empresas | FQ INVEST S.A. de C.V. · RFC FIN210524NV5 · régimen fiscal | Campos: razón social, RFC, régimen fiscal, domicilio fiscal, correo |
 | Asesores | Jossymar López Cakoulides · J.lopez2@jlr.maberqro.com | Asesor del proveedor |
 | Ejecutivos | Alejandra Cerda | Personal de la empresa que participa en la orden |
 | Método de pago | PPD (pago en parcialidades o diferido) · PUE (pago único) | Lista oficial `c_MetodoPago` del SAT |
 | Forma de pago | 01 Efectivo · 02 Cheque · 03 Transferencia SPEI · 04 Tarjeta de crédito · 08 Pago en especie · 20 Depósito en efectivo · 99 Otros | Lista oficial `c_FormaPago` del SAT, completa |
 | Uso de CFDI | I03 Equipo de Transporte · I04 … · (A01–A15, B01–B11, I01–I08, D01–D08) | Lista oficial `c_usoCFDI` del SAT, completa |
 | Régimen fiscal | 601 General de Ley Personas Morales · 602 General de Ley Personas Físicas · 603 Actividades empresariales y profesionales (PF) · 604 Actividades empresariales y profesionales (PM) · 605 Actividades empresariales con ingresos a través de plataformas digitales · 606 Simplificado de Confianza (RESICO) | Lista oficial `c_RegimenFiscal` del SAT, completa |
-| Tipo de activo | equipo · maquinaria · vehículo de transporte · auto de lujo | Define los campos obligatorios de la ficha del equipo **[POR CONFIRMAR]** |
+| Tipo de activo | Auto | En la v1 solo Auto; el catálogo admite más tipos después |
 
 ## Acceso y permisos
 
 | Acción | Quién puede |
 |---|---|
-| Capturar una orden de compra y descargarla en PDF | Personal de la empresa (agente vendedor) |
-| Administrar catálogos | Personal autorizado (altas y edición de proveedores, clientes, datos fiscales, asesores, ejecutivos) |
+| Capturar una orden de compra y descargar su PDF | Personal de la empresa (agente vendedor) |
+| Administrar los catálogos | **Directamente en la base de datos**, fuera de la aplicación (versión 1) |
 | Ver el **historial de órdenes de compra** (la lista) y abrir cualquier orden | **Solo el perfil del director general** |
-| Proveedor y cliente final | **No acceden al sistema**; reciben el PDF impreso o distribuido por correo **[POR CONFIRMAR]** si la distribución se hace desde la app |
+| Proveedor y cliente final | **No acceden al sistema**; reciben el PDF que el usuario descarga y envía por sus propios medios |
 
 ## Requisitos
 
 ### Catálogos base
 
-- [ ] El usuario puede consultar, dar de alta y editar proveedores.
-- [ ] El usuario puede consultar, dar de alta y editar clientes finales.
-- [ ] El sistema impide registrar dos clientes finales con el mismo RFC.
-- [ ] El cliente final guarda su número de contrato.
-- [ ] El usuario puede consultar, dar de alta y editar datos fiscales de
-      empresas (razón social, RFC, régimen fiscal, domicilio fiscal, correo).
-- [ ] El usuario puede consultar y elegir asesor, ejecutivo y tipo de activo
-      desde sus catálogos.
+- [ ] Los catálogos se administran directamente en la base de datos, sin
+      pantallas de alta ni edición en la aplicación.
+- [ ] El formulario permite elegir proveedor, cliente final, empresa que
+      factura, asesor, ejecutivo, tipo de activo, método de pago, forma de
+      pago, uso de CFDI y régimen fiscal desde sus catálogos.
+- [ ] Los catálogos se consultan con búsqueda por texto.
+- [ ] El catálogo de clientes finales usa el RFC como identificador único.
 - [ ] Los catálogos de método de pago, forma de pago, uso de CFDI y régimen
       fiscal se cargan con las listas oficiales de las normas fiscales
       mexicanas.
-- [ ] Los catálogos se consultan con búsqueda por texto.
 
 ### Captura de la orden de compra
 
@@ -237,15 +245,17 @@ Todos los campos de la ficha son **obligatorios**.
       que se factura desde sus catálogos.
 - [ ] El sistema completa automáticamente los datos que pertenecen al
       proveedor, al asesor, al cliente final y a la empresa que factura.
-- [ ] El solicitante captura a mano el número de la orden.
+- [ ] El solicitante captura a mano el número de la orden, que puede repetirse.
 - [ ] El solicitante captura la fecha, la fecha programada de pago, la forma
       de pago, el uso de CFDI y el tipo de activo.
 - [ ] El solicitante captura la ficha del equipo: marca, unidad, versión, año
       modelo, color, no. de serie y equipo, **todos obligatorios**.
+- [ ] El sistema no acepta un año modelo anterior a diez años.
 - [ ] El solicitante pega el link web de la imagen del equipo.
 - [ ] El solicitante captura cantidad, precio unitario y, si aplica, descuento.
-- [ ] El sistema calcula el total de la partida, el subtotal, la base
-      imponible, el IVA del 16 % y el total.
+- [ ] El sistema calcula el total de la partida, el subtotal, el descuento, la
+      base imponible, el IVA del 16 % aplicado después del descuento y el
+      total.
 - [ ] El solicitante puede elegir el estatus de la orden: borrador, enviada,
       autorizada o cancelada.
 - [ ] El sistema guarda el estatus como dato, sin generar avisos ni flujo de
@@ -277,8 +287,8 @@ Todos los campos de la ficha son **obligatorios**.
 - [ ] El PDF muestra en el pie la fecha y hora de impresión, la dirección y el
       correo de la empresa.
 - [ ] El PDF se puede volver a descargar y sale igual que la primera vez.
-- [ ] La orden se puede distribuir al proveedor, al agente vendedor y al
-      cliente final.
+- [ ] La distribución al proveedor, al agente vendedor y al cliente final se
+      hace por fuera del sistema: el usuario descarga el PDF y lo envía.
 
 ### Historial de órdenes de compra
 
@@ -289,19 +299,22 @@ Todos los campos de la ficha son **obligatorios**.
 - [ ] El personal que captura órdenes **no** puede ver el historial.
 - [ ] El sistema no muestra a un cliente las órdenes de otro.
 
-## Decisiones por confirmar
+## Decisiones confirmadas
 
-1. ¿El número de orden capturado a mano debe ser único (el sistema rechaza
-   repetidos) o puede repetirse?
-2. ¿El bloque "Facturar a" muestra el régimen fiscal en el PDF, o el catálogo
-   solo lo usa para otros efectos?
-3. ¿El IVA del 16 % se calcula también sobre el descuento o el descuento se
-   aplica después del IVA?
-4. ¿La distribución del PDF al proveedor, al agente vendedor y al cliente se
-   hace desde la aplicación (correo) o el usuario lo comparte por fuera?
-5. ¿Quién puede dar de alta y editar los catálogos: solo el director general
-   o también el agente vendedor?
-6. ¿El tipo de activo condiciona qué campos de la ficha del equipo son
-   obligatorios, o los siete campos lo son siempre?
-7. ¿El año modelo tiene un rango permitido (por ejemplo, del año actual hasta
-   cinco años atrás)?
+| # | Decisión |
+|---|---|
+| 1 | El número de orden se captura a mano y **puede repetirse** |
+| 2 | El régimen fiscal **se imprime** en el bloque "Facturar a" |
+| 3 | El IVA del 16 % se aplica **después del descuento** |
+| 4 | La distribución del PDF es **externa**: se descarga y se envía por fuera |
+| 5 | Los catálogos se administran **directamente en la base de datos** en la versión 1 |
+| 6 | La versión 1 maneja **solo el tipo de activo Auto**, con la ficha de siete campos obligatorios, y el modelo queda preparado para campos por tipo |
+| 7 | El año modelo admite como máximo **diez años hacia atrás** |
+
+## Fuera de alcance de la versión 1
+
+- Pantallas de alta y edición de catálogos dentro de la app.
+- Envío automático del PDF por correo.
+- Tipos de activo distintos a Auto y campos específicos por tipo.
+- Flujo de aprobación del estatus (notificaciones, comparaciones).
+- Historial visible para roles distintos al director general.
