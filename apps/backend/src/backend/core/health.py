@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.core.logging import log
 from backend.core.models import CoreModel, problem_response
+from backend.core.version import APP_VERSION
 from backend.db.session import get_db
 
 router = APIRouter(tags=["health"])
@@ -19,6 +20,7 @@ SessionDep = Annotated[AsyncSession, Depends(get_db)]
 
 class HealthResponse(CoreModel):
     status: Literal["ok"]
+    version: str
 
 
 @router.get("/health", response_model=HealthResponse)
@@ -37,4 +39,4 @@ async def health_check(
             detail="The database is not reachable.",
             type_="urn:problem-type:service-unavailable",
         )
-    return HealthResponse(status="ok")
+    return HealthResponse(status="ok", version=APP_VERSION)

@@ -1,5 +1,6 @@
 {
   "name": "planb-ordendecompra",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "install:all": "npm install --prefix apps/frontend",

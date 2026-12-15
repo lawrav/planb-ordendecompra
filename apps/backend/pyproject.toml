@@ -1,6 +1,6 @@
 [project]
 name = "backend"
-version = "0.1.0"
+version = "1.0.0"
 description = "Generador de solicitudes y ordenes de compra de activos (PlanB)"
 readme = "README.md"
 authors = [

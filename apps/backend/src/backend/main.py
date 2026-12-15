@@ -23,6 +23,7 @@ from backend.core.middleware import RequestIDMiddleware
 from backend.core.migrations import upgrade_schema_to_head
 from backend.core.models import problem_response
 from backend.core.spa import register_spa
+from backend.core.version import APP_VERSION
 from backend.db.session import SessionLocal, engine
 from backend.modules.users.bootstrap import ensure_admin_user
 from backend.modules.users.router import router as users_router
@@ -45,7 +46,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     log.info("app.shutdown")
 
 
-app = FastAPI(title="Backend", lifespan=lifespan)
+app = FastAPI(title="Backend", version=APP_VERSION, lifespan=lifespan)
 
 app.add_middleware(RequestIDMiddleware)
 # Compresses responses (the SPA bundle goes from ~318 kB to ~100 kB). Added
