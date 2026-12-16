@@ -102,7 +102,10 @@
 }
 
 .actions {
-  text-align: end;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gutter-md);
 }
 
 .actionLink {

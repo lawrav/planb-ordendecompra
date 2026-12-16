@@ -6,8 +6,11 @@ from pydantic import AfterValidator, Field, field_validator
 
 from backend.core.models import CoreModel, PagedResult
 from backend.modules.purchase_orders.domain.commands import (
+    EndUserCreate,
     PurchaseOrderCreate,
+    PurchaseOrderData,
     PurchaseOrderItemCreate,
+    PurchaseOrderUpdate,
 )
 from backend.modules.purchase_orders.domain.models import (
     Advisor,
@@ -27,7 +30,7 @@ from backend.modules.purchase_orders.domain.models import (
     TaxRegime,
 )
 
-ORDER_NUMBER_MAX_LENGTH = 50
+CONTRACT_NUMBER_MAX_LENGTH = 50
 SEARCH_MAX_LENGTH = 100
 MODEL_YEAR_MIN = 1900
 MODEL_YEAR_MAX = 2100
@@ -279,12 +282,17 @@ class PurchaseOrderItemRequest(CoreModel):
         )
 
 
-class PurchaseOrderCreateRequest(CoreModel):
-    order_number: str = Field(min_length=1, max_length=ORDER_NUMBER_MAX_LENGTH)
+class PurchaseOrderDataRequest(CoreModel):
+    """The data of an order, shared by the creation and the edition."""
+
     issued_on: date | None = None
     scheduled_payment_date: date
-    status: PurchaseOrderStatus = PurchaseOrderStatus.DRAFT
-    end_user_id: int = Field(gt=0)
+    contract_number: str | None = Field(
+        default=None, max_length=CONTRACT_NUMBER_MAX_LENGTH
+    )
+    end_user_name: str = Field(min_length=1, max_length=255)
+    end_user_tax_id: str = Field(min_length=1, max_length=13)
+    end_user_person_type: PersonType
     supplier_id: int = Field(gt=0)
     billing_entity_id: int = Field(gt=0)
     advisor_id: int | None = Field(default=None, gt=0)
@@ -296,23 +304,24 @@ class PurchaseOrderCreateRequest(CoreModel):
     discount: Money = Decimal("0.00")
     item: PurchaseOrderItemRequest
 
-    @field_validator("order_number")
+    @field_validator("contract_number")
     @classmethod
-    def _strip_order_number(cls, value: str) -> str:
+    def _strip_contract_number(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
         trimmed = value.strip()
-        if not trimmed:
-            raise ValueError("must not be blank")
-        return trimmed
+        return trimmed or None
 
-    def to_domain(
-        self, *, requested_by_user_id: int, requested_by_name: str
-    ) -> PurchaseOrderCreate:
-        return PurchaseOrderCreate(
-            order_number=self.order_number,
+    def to_data(self) -> PurchaseOrderData:
+        return PurchaseOrderData(
             issued_on=self.issued_on,
             scheduled_payment_date=self.scheduled_payment_date,
-            status=self.status,
-            end_user_id=self.end_user_id,
+            contract_number=self.contract_number,
+            end_user=EndUserCreate(
+                full_name=self.end_user_name.strip(),
+                tax_id=self.end_user_tax_id.strip().upper(),
+                person_type=self.end_user_person_type,
+            ),
             supplier_id=self.supplier_id,
             billing_entity_id=self.billing_entity_id,
             advisor_id=self.advisor_id,
@@ -323,8 +332,28 @@ class PurchaseOrderCreateRequest(CoreModel):
             cfdi_usage_id=self.cfdi_usage_id,
             discount=self.discount,
             item=self.item.to_domain(),
+        )
+
+
+class PurchaseOrderCreateRequest(PurchaseOrderDataRequest):
+    def to_domain(
+        self, *, requested_by_user_id: int, requested_by_name: str
+    ) -> PurchaseOrderCreate:
+        return PurchaseOrderCreate(
+            data=self.to_data(),
             requested_by_user_id=requested_by_user_id,
             requested_by_name=requested_by_name,
+        )
+
+
+class PurchaseOrderUpdateRequest(PurchaseOrderDataRequest):
+    status: PurchaseOrderStatus
+
+    def to_domain(self, purchase_order_id: int) -> PurchaseOrderUpdate:
+        return PurchaseOrderUpdate(
+            purchase_order_id=purchase_order_id,
+            status=self.status,
+            data=self.to_data(),
         )
 
 
@@ -361,6 +390,7 @@ class PurchaseOrderItemResponse(CoreModel):
 class PurchaseOrderResponse(CoreModel):
     id: int
     order_number: str
+    contract_number: str | None
     issued_on: date
     scheduled_payment_date: date
     status: PurchaseOrderStatus
@@ -374,8 +404,6 @@ class PurchaseOrderResponse(CoreModel):
     items: list[PurchaseOrderItemResponse]
     subtotal: Decimal
     discount: Decimal
-    taxable_amount: Decimal
-    tax_amount: Decimal
     total: Decimal
     requested_by: str
     created_at: datetime
@@ -386,6 +414,7 @@ class PurchaseOrderResponse(CoreModel):
         return cls(
             id=order.id,
             order_number=order.order_number,
+            contract_number=order.contract_number,
             issued_on=order.issued_on,
             scheduled_payment_date=order.scheduled_payment_date,
             status=order.status,
@@ -399,8 +428,6 @@ class PurchaseOrderResponse(CoreModel):
             items=[PurchaseOrderItemResponse.from_domain(i) for i in order.items],
             subtotal=order.subtotal,
             discount=order.discount,
-            taxable_amount=order.taxable_amount,
-            tax_amount=order.tax_amount,
             total=order.total,
             requested_by=order.requested_by_name,
             created_at=order.created_at,

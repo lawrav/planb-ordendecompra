@@ -30,7 +30,7 @@ export const appModules: AppModule[] = [
   {
     path: '/users',
     title: 'Usuarios',
-    description: 'Crea, edita y desactiva las cuentas de usuario.',
+    description: 'Crea, edita y elimina las cuentas de usuario.',
     icon: UsersIcon,
     requiredRole: 'admin',
   },

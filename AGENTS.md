@@ -38,7 +38,8 @@ Reglas específicas del dominio:
   - orden de compra → `purchase_order`
   - partida / línea de la orden → `purchase_order_item`
   - cliente final / usuario final → `end_user` (su identificador es su RFC,
-    campo `tax_id`)
+    campo `tax_id`; se captura en el formulario con su nombre, su RFC y su
+    tipo de persona: `PM` o `PFAE`)
   - proveedor → `supplier`
   - empresa que factura ("Facturar a") → `billing_entity` (razón social →
     `legal_name`; régimen fiscal → `tax_regime`; domicilio fiscal →
@@ -47,18 +48,20 @@ Reglas específicas del dominio:
   - ejecutivo de la empresa → `company_executive`
   - tipo de activo → `asset_type` (equipo, maquinaria, vehículo de
     transporte, auto de lujo)
-  - marca → `brand`; unidad → `model`; versión → `version`; año modelo →
-    `model_year`; color → `color`; no. de serie → `serial_number`; equipo
-    incluido → `equipment`
+  - marca → `brand`; unidad → `model` (en la interfaz se rotula **«Modelo»**);
+    versión → `version`; año modelo → `model_year`; color → `color`; no. de
+    serie → `serial_number`; equipo incluido → `equipment`
   - imagen del producto → `image_url` (link web de una imagen)
-  - número de contrato → `contract_number`
-  - número de orden → `order_number` (**capturado a mano** por el usuario);
-    fecha de la orden → `issued_on`
+  - número de contrato → `contract_number` (dato de la orden; **lo asigna el
+    administrador**)
+  - número de orden → `order_number` (**lo genera la aplicación**: consecutivo
+    desde `0001`); fecha de la orden → `issued_on`
   - método de pago → `payment_method`; forma de pago → `payment_term`; uso de
     CFDI → `cfdi_usage`; régimen fiscal → `tax_regime`
   - fecha programada de pago → `scheduled_payment_date`
-  - subtotal → `subtotal`; descuento → `discount`; base imponible →
-    `taxable_amount`; IVA → `tax_amount` (**16 % fijo**); total → `total`
+  - subtotal → `subtotal`; descuento → `discount`; total → `total`
+    (**subtotal menos descuento**: los vehículos ya traen el IVA, así que no
+    se calcula ni se imprime)
   - nota → `notes`; estatus → `status` (borrador, enviada, autorizada,
     cancelada; se guarda como dato, sin flujo de aprobación)
 - Los catálogos fiscales (método de pago, forma de pago, uso de CFDI, régimen
@@ -66,14 +69,18 @@ Reglas específicas del dominio:
   mexicanas** (catálogos del SAT).
 - En la versión 1 los catálogos se administran **directamente en la base de
   datos** (sin pantallas de alta/edición en la app); la app solo los consulta.
-- En la versión 1 el único tipo de activo es **Auto**; el modelo de la ficha
-  queda preparado para que cada tipo de activo defina sus campos.
+- La aplicación tiene **dos roles**: `admin` (todos los permisos) y `ventas`
+  (capturar órdenes y consultar el historial; sin acceso a usuarios ni a la
+  edición o eliminación de órdenes). Los crea y mantiene la app al arrancar.
+- La navegación usa un **menú de hamburguesa** con panel lateral izquierdo;
+  la opción «Cerrar sesión» vive al pie del panel.
 - La distribución del PDF es **externa**: la app solo lo descarga.
-- El número de orden (`order_number`) es captura manual y **puede repetirse**;
-  el IVA es **16 % fijo**, aplicado **después del descuento**; el año modelo
-  admite como máximo **diez años hacia atrás**.
+- El número de orden (`order_number`) **lo genera la aplicación** (consecutivo
+  desde `0001`); el **IVA no se calcula** (los vehículos ya lo traen) y el
+  total es el subtotal menos el descuento; el año modelo admite como máximo
+  **diez años hacia atrás**.
 - Cada orden tiene **un solo equipo** y una **imagen** (link web); los siete
-  campos de la ficha del equipo (marca, unidad, versión, año modelo, color,
+  campos de la ficha del equipo (marca, modelo, versión, año modelo, color,
   no. de serie y equipo) son obligatorios.
 - El PDF se arma en el backend a partir de una **plantilla configurable**
   (logo, nombre, dirección y correo de la empresa). El logo y las imágenes se
@@ -84,8 +91,9 @@ Reglas específicas del dominio:
 - La orden se imprime en PDF y se distribuye al proveedor, al agente vendedor
   y al cliente final; el proveedor y el cliente final **no acceden al
   sistema**.
-- El **historial de órdenes de compra es privado**: solo lo consulta el perfil
-  del director general.
+- El **historial de órdenes de compra** lo consultan el rol `admin` y el rol
+  `ventas`; solo el `admin` edita (estatus y número de contrato) y elimina
+  órdenes.
 - Los datos que se repiten (proveedores, clientes finales, empresas que
   facturan, asesores, ejecutivos, formas de pago, usos de CFDI, tipos de
   activo) viven en **catálogos** y se eligen al capturar la orden.

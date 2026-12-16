@@ -6,6 +6,7 @@ import { LoginPage } from '../features/auth/LoginPage'
 import { HomePage } from '../features/home/HomePage'
 import { UsersPage } from '../features/users/UsersPage'
 import { PurchaseOrderDetailPage } from '../features/purchase_orders/PurchaseOrderDetailPage'
+import { PurchaseOrderEditPage } from '../features/purchase_orders/PurchaseOrderEditPage'
 import { PurchaseOrderFormPage } from '../features/purchase_orders/PurchaseOrderFormPage'
 import { PurchaseOrdersPage } from '../features/purchase_orders/PurchaseOrdersPage'
 
@@ -19,10 +20,24 @@ export const router = createBrowserRouter([
       {
         element: <RequireAuth />,
         children: [
-          { path: 'users', element: <UsersPage /> },
           {
-            path: 'purchase-orders/nueva',
-            element: <PurchaseOrderFormPage />,
+            element: <RequirePermission permission="users:list" />,
+            children: [{ path: 'users', element: <UsersPage /> }],
+          },
+          {
+            element: <RequirePermission permission="purchase_orders:create" />,
+            children: [
+              { path: 'purchase-orders/nueva', element: <PurchaseOrderFormPage /> },
+            ],
+          },
+          {
+            element: <RequirePermission permission="purchase_orders:update" />,
+            children: [
+              {
+                path: 'purchase-orders/:purchaseOrderId/editar',
+                element: <PurchaseOrderEditPage />,
+              },
+            ],
           },
           {
             path: 'purchase-orders/:purchaseOrderId',

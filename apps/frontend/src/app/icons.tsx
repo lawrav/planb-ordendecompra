@@ -206,6 +206,26 @@ export function PlusIcon(props: IconProps) {
   )
 }
 
+export function TrashIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 7h16" />
+      <path d="M9 7V5h6v2" />
+      <path d="M6 7v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7" />
+      <path d="M10 11v6M14 11v6" />
+    </Icon>
+  )
+}
+
+export function PencilIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 20h4l10-10-4-4L4 16v4Z" />
+      <path d="m14 6 4 4" />
+    </Icon>
+  )
+}
+
 export function SaveIcon(props: IconProps) {
   return (
     <Icon {...props}>

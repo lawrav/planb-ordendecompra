@@ -45,7 +45,8 @@ async def list_users(
     _token: UsersListDep,
     pagination: Annotated[PaginationParams, Depends()],
     name: Annotated[
-        str | None, Query(description="Filter by username (contains, case-insensitive).")
+        str | None,
+        Query(description="Filter by username (contains, case-insensitive)."),
     ] = None,
 ) -> UserPageResponse:
     log.info("user.list.request", name=name, page=pagination.page, size=pagination.size)
@@ -94,10 +95,12 @@ async def update_user(
 
 
 @router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def disable_user(
+async def delete_user(
     user_id: int,
     service: UserServiceDep,
-    _admin: AdminTokenDep,
+    token: AdminTokenDep,
 ) -> None:
-    log.info("user.disable.request", user_id=user_id)
-    await service.disable(user_id)
+    if token.user_id == user_id:
+        raise InsufficientPermissionsError()
+    log.info("user.delete.request", user_id=user_id)
+    await service.delete(user_id)

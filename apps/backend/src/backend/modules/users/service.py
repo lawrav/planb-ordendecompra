@@ -78,11 +78,10 @@ class UserService:
         log.info("user.list_roles.end", returned=len(roles))
         return roles
 
-    async def disable(self, user_id: int) -> User:
-        log.info("user.disable.start", user_id=user_id)
-        user = await self._repository.disable(user_id)
-        log.info("user.disabled", user_id=user.id)
-        return user
+    async def delete(self, user_id: int) -> None:
+        log.info("user.delete.start", user_id=user_id)
+        await self._repository.delete(user_id)
+        log.info("user.deleted", user_id=user_id)
 
     async def _resolve_roles(self, names: list[str]) -> list[RoleORM]:
         if not names:

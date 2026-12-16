@@ -1,7 +1,5 @@
 """Orchestrates the PDF: downloads the images and assembles the document."""
 
-from datetime import UTC, datetime
-
 from backend.core.logging import log
 from backend.modules.purchase_orders.domain.models import PurchaseOrder
 from backend.modules.purchase_orders.pdf.assets import RemoteImageFetcher
@@ -40,7 +38,6 @@ class PurchaseOrderPdfService:
             template,
             logo=logo,
             product_image=product_image,
-            printed_at=datetime.now(UTC),
         )
         log.info(
             "purchase_order.pdf.render.end",

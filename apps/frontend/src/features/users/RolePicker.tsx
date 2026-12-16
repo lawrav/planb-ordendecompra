@@ -7,51 +7,39 @@ interface RolePickerProps {
   defaultSelected?: string[]
 }
 
-/** Los roles seleccionados se muestran como píldoras; el desplegable agrega los demás. */
+/**
+ * Elige el rol de la cuenta. La aplicación tiene dos roles: `admin` (todos los
+ * permisos) y `ventas` (capturar órdenes y consultar el historial).
+ */
 export function RolePicker({ availableRoles, defaultSelected = [] }: RolePickerProps) {
   const selectId = useId()
-  const [selected, setSelected] = useState<string[]>(defaultSelected)
-  const remainingRoles = availableRoles.filter((role) => !selected.includes(role.name))
+  const [selected, setSelected] = useState(defaultSelected[0] ?? '')
 
   return (
     <div className={styles.field}>
       <label htmlFor={selectId} className={styles.roleLabel}>
-        Roles
+        Rol
       </label>
-
-      <ul className={styles.roleSelected} aria-label="Roles seleccionados">
-        {selected.length === 0 && <li className={`${styles.roleEmpty} ${styles.muted}`}>Sin roles asignados</li>}
-        {selected.map((name) => (
-          <li key={name} className={styles.rolePill}>
-            <input type="hidden" name="roles" value={name} />
-            {name}
-            <button
-              type="button"
-              aria-label={`Quitar el role ${name}`}
-              onClick={() => setSelected((current) => current.filter((role) => role !== name))}
-            >
-              ×
-            </button>
-          </li>
-        ))}
-      </ul>
 
       <select
         id={selectId}
-        value=""
-        disabled={remainingRoles.length === 0}
-        onChange={(event) => {
-          const name = event.target.value
-          if (name) setSelected((current) => [...current, name])
-        }}
+        name="roles"
+        value={selected}
+        onChange={(event) => setSelected(event.target.value)}
+        required
       >
-        <option value="">{remainingRoles.length === 0 ? 'Todos los roles asignados' : 'Agregar un role…'}</option>
-        {remainingRoles.map((role) => (
+        <option value="">Selecciona un rol…</option>
+        {availableRoles.map((role) => (
           <option key={role.name} value={role.name}>
             {role.name}
           </option>
         ))}
       </select>
+
+      <p className={styles.hint}>
+        El rol admin tiene todos los permisos; el rol ventas solo captura órdenes y consulta el
+        historial.
+      </p>
     </div>
   )
 }

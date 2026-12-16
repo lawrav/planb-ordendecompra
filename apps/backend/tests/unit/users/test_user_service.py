@@ -1,6 +1,6 @@
 import pytest
 
-from backend.core.models import PaginationParams
+from backend.core.models import PagedResult, PaginationParams
 from backend.core.security import verify_password
 from backend.modules.users.domain.commands import UserCreate, UserUpdate
 from backend.modules.users.domain.exceptions import (
@@ -100,16 +100,18 @@ async def test_admin_update_does_not_require_current_password() -> None:
     assert verify_password("newpa55word", updated.password_hash)
 
 
-async def test_disable_user_marks_inactive() -> None:
+async def test_delete_user_removes_the_record() -> None:
     service = _service()
     user = await service.create(
         UserCreate(username="jdoe", email=None, password="s3cr3t12", roles=[])
     )
     assert user.id is not None
 
-    disabled = await service.disable(user.id)
+    await service.delete(user.id)
 
-    assert disabled.is_active is False
+    assert await service.list_users(
+        name=None, pagination=PaginationParams(page=1, size=20)
+    ) == PagedResult(items=[], total_items=0, page=1, size=20)
 
 
 async def test_list_users_filters_by_name() -> None:

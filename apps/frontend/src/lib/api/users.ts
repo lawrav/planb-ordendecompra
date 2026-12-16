@@ -51,6 +51,6 @@ export function updateUser(userId: number, input: UserUpdateInput): Promise<User
   })
 }
 
-export function disableUser(userId: number): Promise<void> {
+export function deleteUser(userId: number): Promise<void> {
   return apiFetch<void>(`/users/${userId}`, { method: 'DELETE' })
 }

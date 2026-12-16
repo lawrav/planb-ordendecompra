@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AppBar } from '../../app/AppBar'
-import { ArrowRightIcon, PlusIcon, SearchIcon } from '../../app/icons'
+import { ArrowRightIcon, PencilIcon, PlusIcon, SearchIcon } from '../../app/icons'
 import { LinkButton } from '../../app/LinkButton'
 import { Badge } from '../../components/Badge'
 import { Button } from '../../components/Button'
 import { listPurchaseOrders } from '../../lib/api/purchaseOrders'
 import { useApiQuery } from '../../lib/api/useApiQuery'
+import { useAuth } from '../../lib/auth/AuthContext'
 import { formatAmount } from '../../lib/format/currency'
 import { formatDate } from '../../lib/format/date'
 import type { PurchaseOrderStatus } from '../../types/purchaseOrders'
@@ -29,6 +30,8 @@ const STATUS_LABEL: Record<PurchaseOrderStatus, string> = {
 }
 
 export function PurchaseOrdersPage() {
+  const { user } = useAuth()
+  const isAdmin = user?.roles.includes('admin') ?? false
   const [queryInput, setQueryInput] = useState('')
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<PurchaseOrderStatus | ''>('')
@@ -144,6 +147,16 @@ export function PurchaseOrdersPage() {
                         <Badge tone={STATUS_TONE[order.status]}>{STATUS_LABEL[order.status]}</Badge>
                       </td>
                       <td className={styles.actions}>
+                        {isAdmin && (
+                          <Link
+                            className={styles.actionLink}
+                            to={`/purchase-orders/${order.id}/editar`}
+                            aria-label={`Editar la orden ${order.orderNumber}`}
+                            title={`Editar la orden ${order.orderNumber}`}
+                          >
+                            <PencilIcon size={14} />
+                          </Link>
+                        )}
                         <Link className={styles.actionLink} to={`/purchase-orders/${order.id}`}>
                           Ver orden
                           <ArrowRightIcon size={14} />

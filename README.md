@@ -50,14 +50,21 @@ funcionalidad propia de PlanB es el módulo de órdenes de compra.
   facturan, asesores, ejecutivos y catálogos fiscales oficiales (forma de
   pago, uso de CFDI, régimen fiscal). En la v1 se administran directamente en
   la base de datos.
-- **Captura de la orden de compra** (implementado): número de orden capturado a
-  mano, un solo equipo por orden con su link web de imagen, precios, IVA del
-  16 % y totales.
+- **Captura de la orden de compra** (implementado): el **número de orden lo
+  genera la aplicación** (consecutivo, desde `0001`), el **número de contrato
+  lo asigna el administrador**, el cliente final se captura con su nombre, su
+  RFC y su tipo de persona (PM o PFAE), un solo equipo por orden con su link
+  web de imagen, precios, descuento y total (el subtotal menos el descuento;
+  los vehículos ya traen el IVA).
 - **Emisión del PDF** (implementado): formato oficial con plantilla configurable
   (logo y datos de la empresa), espacio en blanco para firma y pie de página;
   el PDF se descarga y se reparte por fuera del sistema.
-- **Historial de órdenes de compra** (implementado): lista visible solo para el
-  perfil del director general, con re-descarga del PDF.
+- **Historial de órdenes de compra** (implementado): lista visible para el
+  rol `admin` y para el rol `ventas`, con re-descarga del PDF. El `admin`
+  además edita cada orden (cambia su estatus y su número de contrato) y puede
+  eliminarla.
+- **Identidad de la aplicación** (implementado): favicon propio (la marca `b)`)
+  que se muestra en el navegador, también en la publicación de Railway.
 
 ## Requirements
 
@@ -99,21 +106,18 @@ npm run dev                       # frontend (5173) + backend (8000) en paralelo
 El usuario administrador local es `admin` / `admin123` (hash bcrypt en
 `apps/backend/.env.local`; solo para desarrollo).
 
-### Roles del módulo de órdenes de compra
+### Roles de la aplicación
 
-Los roles se administran directamente en la base de datos (tabla `roles`); el
-módulo usa permisos, no nombres de rol:
+La aplicación tiene **dos roles**, que crea y mantiene ella misma al arrancar
+(tabla `roles`); el módulo usa permisos, no nombres de rol:
 
-| Permiso | Permite |
-|---|---|
-| `catalogs:list` | Consultar los catálogos desde el formulario |
-| `purchase_orders:create` | Capturar una orden de compra |
-| `purchase_orders:find` | Abrir el detalle y descargar el PDF de cualquier orden |
-| `purchase_orders:list` | Consultar el historial de órdenes |
+| Rol | Permisos | Qué puede hacer |
+|---|---|---|
+| `admin` | `*` | Todo: administra usuarios, captura y consulta órdenes, edita órdenes (estatus y número de contrato) y elimina órdenes y usuarios |
+| `ventas` | `catalogs:list`, `purchase_orders:create`, `purchase_orders:find`, `purchase_orders:list` | Capturar nuevas órdenes de compra y consultar el historial (abrir las órdenes y descargar su PDF) |
 
-El historial es privado: solo el rol con `purchase_orders:list` (el director
-general) entra a la lista. Quien captura una orden siempre puede volver a
-abrir y descargar la suya.
+El historial de órdenes lo consultan `admin` y `ventas`; el rol `ventas` no
+ve ni toca nada relacionado a los usuarios.
 
 ### Datos de la empresa para el PDF
 

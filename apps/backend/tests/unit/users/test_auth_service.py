@@ -46,7 +46,7 @@ async def test_authenticate_rejects_disabled_user() -> None:
         UserCreate(username="jdoe", email=None, password="s3cr3t12", roles=[])
     )
     assert user.id is not None
-    await user_service.disable(user.id)
+    await repository.deactivate(user.id)
     auth_service = AuthService(repository)
 
     with pytest.raises(UserDisabledError):

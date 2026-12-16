@@ -178,6 +178,52 @@
   line-height: 1.25rem;
 }
 
+/* ---- Diálogo de confirmación ---- */
+
+.dialog {
+  box-sizing: border-box;
+  inline-size: min(30rem, 92vw);
+  padding: 1.75rem;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  box-shadow: var(--shadow-overlay);
+  text-align: start;
+}
+
+.dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: rgba(25, 28, 30, 0.55);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.dialogTitle {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+  letter-spacing: -0.01em;
+}
+
+.dialogText {
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+}
+
 @media (max-width: 767px) {
   .main {
     padding: var(--gutter-lg) var(--gutter-md);

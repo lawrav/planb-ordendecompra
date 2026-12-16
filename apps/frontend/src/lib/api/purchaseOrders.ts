@@ -9,6 +9,7 @@ import type {
   PurchaseOrderInput,
   PurchaseOrderPage,
   PurchaseOrderStatus,
+  PurchaseOrderUpdateInput,
   Supplier,
 } from '../../types/purchaseOrders'
 
@@ -90,6 +91,20 @@ export function createPurchaseOrder(input: PurchaseOrderInput): Promise<Purchase
     method: 'POST',
     body: JSON.stringify(input),
   })
+}
+
+export function updatePurchaseOrder(
+  purchaseOrderId: number,
+  input: PurchaseOrderUpdateInput,
+): Promise<PurchaseOrder> {
+  return apiFetch<PurchaseOrder>(`/purchase-orders/${purchaseOrderId}`, {
+    method: 'PUT',
+    body: JSON.stringify(input),
+  })
+}
+
+export function deletePurchaseOrder(purchaseOrderId: number): Promise<void> {
+  return apiFetch<void>(`/purchase-orders/${purchaseOrderId}`, { method: 'DELETE' })
 }
 
 /** Downloads the official PDF of the order; returns the whole document. */

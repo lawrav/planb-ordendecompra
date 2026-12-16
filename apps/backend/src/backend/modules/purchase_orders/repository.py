@@ -1,12 +1,15 @@
 from dataclasses import replace
 from decimal import Decimal
+from typing import cast
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from backend.core.exceptions import ResourceNotFoundError
 from backend.core.logging import log
 from backend.core.models import PagedResult, PaginationParams
+from backend.modules.purchase_orders.domain.commands import EndUserCreate
 from backend.modules.purchase_orders.domain.models import (
     Advisor,
     AssetType,
@@ -244,6 +247,23 @@ class CatalogRepository:
         orm = await self._session.get(AssetTypeORM, asset_type_id)
         return AssetType(id=orm.id, code=orm.code, name=orm.name) if orm else None
 
+    async def upsert_end_user(self, end_user: EndUserCreate) -> EndUser:
+        """Registers the end user by tax id: it is created or updated."""
+        stmt = select(EndUserORM).where(EndUserORM.tax_id == end_user.tax_id)
+        orm = (await self._session.execute(stmt)).scalar_one_or_none()
+        if orm is None:
+            orm = EndUserORM(
+                tax_id=end_user.tax_id,
+                full_name=end_user.full_name,
+                person_type=end_user.person_type.value,
+            )
+        else:
+            orm.full_name = end_user.full_name
+            orm.person_type = end_user.person_type.value
+        self._session.add(orm)
+        await self._session.flush()
+        return self._end_user_to_domain(orm)
+
     @staticmethod
     def _advisor_to_domain(orm: AdvisorORM | None) -> Advisor | None:
         if orm is None:
@@ -326,6 +346,7 @@ class PurchaseOrderRepository:
         )
         orm = PurchaseOrderORM(
             order_number=order.order_number,
+            contract_number=order.contract_number,
             issued_on=order.issued_on,
             scheduled_payment_date=order.scheduled_payment_date,
             status=order.status.value,
@@ -342,8 +363,6 @@ class PurchaseOrderRepository:
             cfdi_usage_id=order.cfdi_usage.id,
             subtotal=order.subtotal,
             discount=order.discount,
-            taxable_amount=order.taxable_amount,
-            tax_amount=order.tax_amount,
             total=order.total,
             requested_by_user_id=order.requested_by_user_id,
             requested_by_name=order.requested_by_name,
@@ -388,6 +407,99 @@ class PurchaseOrderRepository:
         )
         log.debug("purchase_order.repository.create.end", purchase_order_id=result.id)
         return result
+
+    async def next_order_number(self) -> str:
+        """Next consecutive order number, starting at 0001."""
+        while True:
+            value = (
+                await self._session.execute(
+                    text("SELECT nextval('purchase_order_number_seq')")
+                )
+            ).scalar_one()
+            candidate = f"{int(value):04d}"
+            stmt = select(PurchaseOrderORM.id).where(
+                PurchaseOrderORM.order_number == candidate
+            )
+            existing = (await self._session.execute(stmt)).scalar_one_or_none()
+            if existing is None:
+                return candidate
+
+    async def update(self, order: PurchaseOrder) -> PurchaseOrder:
+        log.debug("purchase_order.repository.update", purchase_order_id=order.id)
+        orm = await self._session.get(PurchaseOrderORM, order.id)
+        if orm is None:
+            raise ResourceNotFoundError(
+                resource_id=order.id or 0, resource_name="purchase_order"
+            )
+        item = order.items[0]
+        item_orm = orm.items[0] if orm.items else None
+
+        orm.contract_number = order.contract_number
+        orm.issued_on = order.issued_on
+        orm.scheduled_payment_date = order.scheduled_payment_date
+        orm.status = order.status.value
+        orm.end_user_id = cast(int, order.end_user.id)
+        orm.supplier_id = cast(int, order.supplier.id)
+        orm.billing_entity_id = cast(int, order.billing_entity.id)
+        orm.advisor_id = (
+            cast(int, order.supplier.advisor.id) if order.supplier.advisor else None
+        )
+        orm.executive_id = (
+            cast(int, order.supplier.executive.id) if order.supplier.executive else None
+        )
+        orm.asset_type_id = cast(int, order.asset_type.id)
+        orm.payment_method_id = cast(int, order.payment_method.id)
+        orm.payment_term_id = cast(int, order.payment_term.id)
+        orm.cfdi_usage_id = cast(int, order.cfdi_usage.id)
+        orm.subtotal = order.subtotal
+        orm.discount = order.discount
+        orm.total = order.total
+
+        if item_orm is None:
+            orm.items = [
+                PurchaseOrderItemORM(
+                    brand=item.brand,
+                    model=item.model,
+                    version=item.version,
+                    model_year=item.model_year,
+                    color=item.color,
+                    serial_number=item.serial_number,
+                    equipment=item.equipment,
+                    image_url=item.image_url,
+                    quantity=item.quantity,
+                    unit_price=item.unit_price,
+                    line_total=item.line_total,
+                )
+            ]
+        else:
+            item_orm.brand = item.brand
+            item_orm.model = item.model
+            item_orm.version = item.version
+            item_orm.model_year = item.model_year
+            item_orm.color = item.color
+            item_orm.serial_number = item.serial_number
+            item_orm.equipment = item.equipment
+            item_orm.image_url = item.image_url
+            item_orm.quantity = item.quantity
+            item_orm.unit_price = item.unit_price
+            item_orm.line_total = item.line_total
+
+        self._session.add(orm)
+        await self._session.commit()
+        await self._session.refresh(orm, attribute_names=["updated_at"])
+        return replace(order, updated_at=orm.updated_at)
+
+    async def delete(self, purchase_order_id: int) -> None:
+        log.debug(
+            "purchase_order.repository.delete", purchase_order_id=purchase_order_id
+        )
+        orm = await self._session.get(PurchaseOrderORM, purchase_order_id)
+        if orm is None:
+            raise ResourceNotFoundError(
+                resource_id=purchase_order_id, resource_name="purchase_order"
+            )
+        await self._session.delete(orm)
+        await self._session.commit()
 
     @staticmethod
     def _statement() -> Select[PurchaseOrderORM]:
@@ -470,6 +582,7 @@ class PurchaseOrderRepository:
         return PurchaseOrder(
             id=orm.id,
             order_number=orm.order_number,
+            contract_number=orm.contract_number,
             issued_on=orm.issued_on,
             scheduled_payment_date=orm.scheduled_payment_date,
             status=PurchaseOrderStatus(orm.status),
@@ -575,8 +688,6 @@ class PurchaseOrderRepository:
             ],
             subtotal=Decimal(orm.subtotal),
             discount=Decimal(orm.discount),
-            taxable_amount=Decimal(orm.taxable_amount),
-            tax_amount=Decimal(orm.tax_amount),
             total=Decimal(orm.total),
             requested_by_user_id=orm.requested_by_user_id,
             requested_by_name=orm.requested_by_name,

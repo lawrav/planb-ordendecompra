@@ -5,7 +5,7 @@ description: "Sistema de diseño minimalista en escala de grises arquitectónico
 
 ## Overview
 
-Sistema de diseño corporativo y minimalista para **Plan b) Arrendadora**, orientado a la captura precisa de órdenes de compra de activos (vehículos) y la emisión de documentos PDF oficiales configurables por marca. La interfaz prioriza la claridad documental, el espaciado generoso, la jerarquía tipográfica nítida y el rigor numérico para datos fiscales mexicanos (RFC, CFDI, IVA 16%).
+Sistema de diseño corporativo y minimalista para **Plan b) Arrendadora**, orientado a la captura precisa de órdenes de compra de activos (vehículos) y la emisión de documentos PDF oficiales configurables por marca. La interfaz prioriza la claridad documental, el espaciado generoso, la jerarquía tipográfica nítida y el rigor numérico para datos fiscales mexicanos (RFC, CFDI, VIN).
 
 El estilo visual sigue una línea **Minimalista Corporativa**: superficies claras en tonos hueso y gris neutro, tipografía grotesca de alta legibilidad, bordes sutiles de 1px sin sombras pesadas, y el uso estricto del **rojo institucional** únicamente como tercer nivel de jerarquía (acentos de marca, indicadores de acción crítica o estatus clave).
 

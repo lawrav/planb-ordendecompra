@@ -81,3 +81,11 @@ PurchaseOrderListDep = Annotated[
 PurchaseOrderFindDep = Annotated[
     TokenPayload, Depends(authorize(has_permissions=["purchase_orders:find"]))
 ]
+
+PurchaseOrderUpdateDep = Annotated[
+    TokenPayload, Depends(authorize(has_permissions=["purchase_orders:update"]))
+]
+
+PurchaseOrderDeleteDep = Annotated[
+    TokenPayload, Depends(authorize(has_permissions=["purchase_orders:delete"]))
+]

@@ -16,8 +16,8 @@ class PurchaseOrderStatus(str, Enum):
 class PersonType(str, Enum):
     """Person type of the end user."""
 
-    PERSONA_FISICA = "PF"
     PERSONA_MORAL = "PM"
+    PERSONA_FISICA = "PFAE"
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,6 +119,7 @@ class PurchaseOrderItem:
 class PurchaseOrder:
     id: int | None
     order_number: str
+    contract_number: str | None
     issued_on: date
     scheduled_payment_date: date
     status: PurchaseOrderStatus
@@ -132,10 +133,8 @@ class PurchaseOrder:
     items: list[PurchaseOrderItem]
     subtotal: Decimal
     discount: Decimal
-    taxable_amount: Decimal
-    tax_amount: Decimal
     total: Decimal
-    requested_by_user_id: int
+    requested_by_user_id: int | None
     requested_by_name: str
     created_at: datetime
     updated_at: datetime

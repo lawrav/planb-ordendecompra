@@ -1,13 +1,14 @@
 ---
-version: 1.0.0
-updated: 2026-12-14
+version: 1.2.0
+updated: 2026-12-16
 ---
 
 # orden-compra — API
 
 Contrato HTTP del módulo de órdenes de compra. El alcance funcional está en
 [`func-spec.md`](func-spec.md) y el modelo de datos en
-[`db-schema.md`](db-schema.md).
+[`db-schema.md`](db-schema.md). Los ajustes de roles y permisos del ajuste
+[`003-ajustes-ui-roles`](../003-ajustes-ui-roles/api.md) se describen allí.
 
 Todas las rutas se sirven bajo el prefijo `/api`. Salvo `POST /api/token`
 (heredado del módulo `users`), todas exigen un JWT válido.
@@ -16,10 +17,12 @@ Todas las rutas se sirven bajo el prefijo `/api`. Salvo `POST /api/token`
 
 | Permiso | Recurso | Quién lo tiene |
 |---|---|---|
-| `catalogs:list` | Consulta de catálogos | Todo el personal de la empresa |
-| `purchase_orders:create` | Captura de la orden | Personal de la empresa (agente vendedor) |
-| `purchase_orders:find` | Detalle y PDF de cualquier orden | Director general |
-| `purchase_orders:list` | Historial de órdenes | Director general |
+| `catalogs:list` | Consulta de catálogos | Rol `ventas` y `admin` |
+| `purchase_orders:create` | Captura de la orden | Rol `ventas` y `admin` |
+| `purchase_orders:find` | Detalle y PDF de cualquier orden | Rol `ventas` y `admin` |
+| `purchase_orders:list` | Historial de órdenes | Rol `ventas` y `admin` |
+| `purchase_orders:update` | Edición de una orden (estatus y contrato) | Solo `admin` |
+| `purchase_orders:delete` | Borrado de una orden | Solo `admin` |
 
 El rol `admin` lleva el comodín `*` y satisface cualquier permiso.
 
@@ -71,7 +74,7 @@ response:
       taxId: GUGV720701FB8           # str, required, RFC: identificador único del cliente
       fullName: VICTOR MANUEL GUERRERO GONZALEZ  # str, required
       contractNumber: 26009          # str, optional
-      personType: PF                 # str, required, enum: [PF, PM]
+      personType: PFAE               # str, required, enum: [PM, PFAE]
 ```
 
 - [x] GET /api/billing-entities — busca empresas que facturan por texto
@@ -194,6 +197,12 @@ response:
     - id: 1                          # int, required
       code: auto                     # str, required
       name: Auto                     # str, required
+    - id: 2                          # int, required
+      code: maquinaria               # str, required
+      name: Maquinaria               # str, required
+    - id: 3                          # int, required
+      code: equipo                   # str, required
+      name: Equipo                   # str, required
 ```
 
 ## Captura de la orden de compra
@@ -205,11 +214,12 @@ security:
   type: jwt
   role: user (o permiso purchase_orders:create)
 request:
-  orderNumber: "531"                 # str, required, 1-50, capturado a mano, puede repetirse
   issuedOn: "2026-09-11"             # date, optional, ISO 8601; el servidor asigna hoy si se omite
   scheduledPaymentDate: "2026-09-17" # date, required, ISO 8601
-  status: draft                      # str, required, enum: [draft, sent, authorized, cancelled]
-  endUserId: 1                       # int, required, debe existir en el catálogo de clientes finales
+  contractNumber: "26009"            # str, optional, máx: 50; solo lo guarda el admin
+  endUserName: VICTOR MANUEL GUERRERO GONZALEZ  # str, required, 1-255
+  endUserTaxId: GUGV720701FB8        # str, required, 1-13, RFC del cliente final
+  endUserPersonType: PFAE            # str, required, enum: [PM, PFAE]
   supplierId: 1                      # int, required, debe existir en el catálogo de proveedores
   billingEntityId: 1                 # int, required, debe existir en el catálogo de empresas que facturan
   advisorId: 1                       # int, optional, asesor del proveedor
@@ -232,7 +242,8 @@ request:
     unitPrice: "5300000.00"          # decimal, required, mayor que 0
 response:
   id: 1                              # int, required
-  orderNumber: "531"                 # str, required
+  orderNumber: "0001"               # str, required, asignado por la aplicación
+  contractNumber: "26009"           # str, optional, el número de contrato de la orden
   issuedOn: "2026-09-11"             # date, required
   scheduledPaymentDate: "2026-09-17" # date, required
   status: draft                      # str, required, enum: [draft, sent, authorized, cancelled]
@@ -240,7 +251,7 @@ response:
     taxId: GUGV720701FB8
     fullName: VICTOR MANUEL GUERRERO GONZALEZ
     contractNumber: 26009
-    personType: PF
+    personType: PFAE
   supplier:                          # str, required
     legalName: MABER MOTORS SAPI DE CV
     taxId: MMO1808067L7
@@ -269,9 +280,7 @@ response:
       lineTotal: "5300000.00"
   subtotal: "5300000.00"             # decimal, required, suma de los totales de las partidas
   discount: "0.00"                   # decimal, required
-  taxableAmount: "5300000.00"        # decimal, required, subtotal menos descuento
-  taxAmount: "848000.00"             # decimal, required, 16 % de la base imponible
-  total: "6148000.00"                # decimal, required, base imponible más IVA
+  total: "5300000.00"                # decimal, required, subtotal menos descuento
   requestedBy: javier                # str, required, usuario que capturó la orden
   createdAt: "2026-09-11T18:00:00Z"  # str, required, ISO 8601
 ```
@@ -296,7 +305,7 @@ response:
       issuedOn: "2026-09-11"             # date, required
       endUserName: VICTOR MANUEL GUERRERO GONZALEZ  # str, required
       equipment: LAND ROVER DEFENDER     # str, required, marca y unidad de la partida
-      total: "6148000.00"                # decimal, required
+      total: "5300000.00"                # decimal, required
       status: draft                      # str, required, enum: [draft, sent, authorized, cancelled]
   totalItems: 1                          # int, required
   page: 1                                # int, required
@@ -312,7 +321,8 @@ security:
 request: {}
 response:
   id: 1                                  # int, required
-  orderNumber: "531"                     # str, required
+  orderNumber: "0001"                   # str, required, asignado por la aplicación
+  contractNumber: "26009"               # str, optional, el número de contrato de la orden
   issuedOn: "2026-09-11"                 # date, required
   scheduledPaymentDate: "2026-09-17"     # date, required
   status: draft                          # str, required
@@ -320,7 +330,7 @@ response:
     taxId: GUGV720701FB8
     fullName: VICTOR MANUEL GUERRERO GONZALEZ
     contractNumber: 26009
-    personType: PF
+    personType: PFAE
   supplier:                              # str, required
     legalName: MABER MOTORS SAPI DE CV
     taxId: MMO1808067L7
@@ -353,9 +363,7 @@ response:
       lineTotal: "5300000.00"
   subtotal: "5300000.00"                 # decimal, required
   discount: "0.00"                       # decimal, required
-  taxableAmount: "5300000.00"            # decimal, required
-  taxAmount: "848000.00"                 # decimal, required
-  total: "6148000.00"                    # decimal, required
+  total: "5300000.00"                    # decimal, required, subtotal menos descuento
   requestedBy: javier                    # str, required
   createdAt: "2026-09-11T18:00:00Z"      # str, required, ISO 8601
 ```
@@ -371,15 +379,67 @@ response:
   # application/pdf; nombre de archivo: orden-compra-{order_number}.pdf
 ```
 
+## Edición y eliminación de la orden de compra
+
+- [x] PUT /api/purchase-orders/{purchase_order_id} — edita una orden (solo `admin`)
+```yaml
+# PUT /api/purchase-orders/{purchase_order_id}
+security:
+  type: jwt
+  role: user (o permiso purchase_orders:update)
+request:
+  issuedOn: "2026-09-11"             # date, optional, ISO 8601
+  scheduledPaymentDate: "2026-09-17" # date, required, ISO 8601
+  contractNumber: "26010"            # str, optional, máx: 50
+  status: authorized                 # str, required, enum: [draft, sent, authorized, cancelled]
+  endUserName: VICTOR MANUEL GUERRERO GONZALEZ  # str, required, 1-255
+  endUserTaxId: GUGV720701FB8        # str, required, 1-13
+  endUserPersonType: PFAE            # str, required, enum: [PM, PFAE]
+  supplierId: 1                      # int, required
+  billingEntityId: 1                 # int, required
+  advisorId: 1                       # int, optional
+  executiveId: 1                     # int, optional
+  assetTypeId: 1                     # int, required
+  paymentMethodId: 1                 # int, required
+  paymentTermId: 1                   # int, required
+  cfdiUsageId: 1                     # int, required
+  discount: "0.00"                   # decimal, optional, default: 0
+  item:                              # obj, required, los siete campos de la ficha
+    brand: LAND ROVER
+    model: DEFENDER
+    version: 110 L663 4.4 V8 P8S AWD 5DR SWB OCTA
+    modelYear: 2026
+    color: Sargasso Blue
+    serialNumber: SALEA7B92T2636850
+    equipment: El propio de la versión
+    imageUrl: https://example.com/defender.jpg
+    quantity: 1
+    unitPrice: "5300000.00"
+response:
+  # la misma estructura de POST /api/purchase-orders
+```
+
+- [x] DELETE /api/purchase-orders/{purchase_order_id} — elimina una orden (solo `admin`)
+```yaml
+# DELETE /api/purchase-orders/{purchase_order_id}
+security:
+  type: jwt
+  role: user (o permiso purchase_orders:delete)
+request: {}
+response:
+  # 204 sin cuerpo
+```
+
 ## Reglas de negocio del módulo
 
 | # | Regla | Error |
 |---|---|---|
-| 1 | El número de orden se captura a mano y **puede repetirse** | — |
-| 2 | La base imponible es `subtotal - descuento` | `412` si el descuento supera el subtotal |
-| 3 | El IVA es **16 % fijo**, aplicado **después** del descuento | — |
-| 4 | El total es `base imponible + IVA` | — |
-| 5 | El año modelo no puede ser anterior a (año actual − 10) | `400` en el campo `item.modelYear` |
-| 6 | Los siete campos de la ficha del equipo son obligatorios | `400` por campo |
-| 7 | El estatus se guarda como dato, sin flujo de aprobación | — |
-| 8 | El logo y la imagen del equipo se descargan de su link web al generar el PDF | `412` si no se pueden descargar |
+| 1 | El **número de orden lo genera la aplicación**: consecutivo, desde `0001` | — |
+| 2 | El total es `subtotal - descuento` | `412` si el descuento supera el subtotal |
+| 3 | **No se calcula IVA**: los vehículos ya lo traen | — |
+| 4 | El año modelo no puede ser anterior a (año actual − 10) | `400` en el campo `item.modelYear` |
+| 5 | Los siete campos de la ficha del equipo son obligatorios | `400` por campo |
+| 6 | El estatus se guarda como dato, sin flujo de aprobación; lo mueve el `admin` | `403` si el rol no tiene `purchase_orders:update` |
+| 7 | El logo y la imagen del equipo se descargan de su link web al generar el PDF | `412` si no se pueden descargar |
+| 8 | El cliente final se registra o actualiza por su RFC | `400` si falta el nombre, el RFC o el tipo de persona |
+| 9 | Solo el `admin` guarda el número de contrato de la orden | — (el rol `ventas` lo guarda vacío) |

@@ -1,8 +1,10 @@
 """Repository fakes for the purchase-order service tests (no real I/O)."""
 
+from dataclasses import replace
 from datetime import UTC, datetime
 
 from backend.core.models import PagedResult, PaginationParams
+from backend.modules.purchase_orders.domain.commands import EndUserCreate
 from backend.modules.purchase_orders.domain.models import (
     Advisor,
     AssetType,
@@ -135,6 +137,19 @@ class FakeCatalogRepository:
     def add_advisor(self, advisor: Advisor) -> None:
         self._advisors[advisor.id or 0] = advisor
 
+    async def upsert_end_user(self, end_user: EndUserCreate) -> EndUser:
+        """Registers the end user by tax id: it is created or updated."""
+        existing = self._end_users.get(1)
+        registered = EndUser(
+            id=existing.id if existing else None,
+            tax_id=end_user.tax_id,
+            full_name=end_user.full_name,
+            contract_number=existing.contract_number if existing else None,
+            person_type=end_user.person_type,
+        )
+        self._end_users[registered.id or 1] = registered
+        return registered
+
     async def get_supplier(self, supplier_id: int) -> Supplier | None:
         return self._suppliers.get(supplier_id)
 
@@ -167,6 +182,12 @@ class FakePurchaseOrderRepository:
     def __init__(self) -> None:
         self._orders: dict[int, PurchaseOrder] = {}
         self._next_id = 1
+        self._next_order_number = 1
+
+    async def next_order_number(self) -> str:
+        number = f"{self._next_order_number:04d}"
+        self._next_order_number += 1
+        return number
 
     async def create(self, order: PurchaseOrder) -> PurchaseOrder:
         now = datetime.now(UTC)
@@ -190,6 +211,7 @@ class FakePurchaseOrderRepository:
         stored = PurchaseOrder(
             id=self._next_id,
             order_number=order.order_number,
+            contract_number=order.contract_number,
             issued_on=order.issued_on,
             scheduled_payment_date=order.scheduled_payment_date,
             status=order.status,
@@ -203,8 +225,6 @@ class FakePurchaseOrderRepository:
             items=items,
             subtotal=order.subtotal,
             discount=order.discount,
-            taxable_amount=order.taxable_amount,
-            tax_amount=order.tax_amount,
             total=order.total,
             requested_by_user_id=order.requested_by_user_id,
             requested_by_name=order.requested_by_name,
@@ -214,6 +234,14 @@ class FakePurchaseOrderRepository:
         self._orders[stored.id] = stored
         self._next_id += 1
         return stored
+
+    async def update(self, order: PurchaseOrder) -> PurchaseOrder:
+        stored = replace(order, id=order.id, updated_at=datetime.now(UTC))
+        self._orders[order.id or 0] = stored
+        return stored
+
+    async def delete(self, purchase_order_id: int) -> None:
+        self._orders.pop(purchase_order_id, None)
 
     async def get_by_id(self, purchase_order_id: int) -> PurchaseOrder | None:
         return self._orders.get(purchase_order_id)

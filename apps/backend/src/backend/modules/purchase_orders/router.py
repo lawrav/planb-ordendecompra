@@ -1,3 +1,4 @@
+from dataclasses import replace
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response, status
@@ -9,9 +10,11 @@ from backend.modules.purchase_orders.dependencies import (
     CatalogsListDep,
     CurrentTokenDep,
     PurchaseOrderCreateDep,
+    PurchaseOrderDeleteDep,
     PurchaseOrderListDep,
     PurchaseOrderPdfServiceDep,
     PurchaseOrderServiceDep,
+    PurchaseOrderUpdateDep,
 )
 from backend.modules.purchase_orders.domain.models import PurchaseOrderStatus
 from backend.modules.purchase_orders.schemas import (
@@ -26,6 +29,7 @@ from backend.modules.purchase_orders.schemas import (
     PurchaseOrderCreateRequest,
     PurchaseOrderPageResponse,
     PurchaseOrderResponse,
+    PurchaseOrderUpdateRequest,
     SupplierListResponse,
     TaxRegimeListResponse,
 )
@@ -152,16 +156,48 @@ async def create_purchase_order(
 ) -> PurchaseOrderResponse:
     log.info(
         "purchase_order.create.request",
-        order_number=payload.order_number,
+        end_user_tax_id=payload.end_user_tax_id,
         user_id=token.user_id,
     )
-    order = await service.create(
-        payload.to_domain(
-            requested_by_user_id=token.user_id,
-            requested_by_name=token.username,
-        )
+    command = payload.to_domain(
+        requested_by_user_id=token.user_id,
+        requested_by_name=token.username,
     )
+    # The contract number is assigned by the administrator.
+    if "admin" not in token.roles:
+        command = replace(command, data=replace(command.data, contract_number=None))
+    order = await service.create(command)
     return PurchaseOrderResponse.from_domain(order)
+
+
+@router.put(
+    "/purchase-orders/{purchase_order_id}", response_model=PurchaseOrderResponse
+)
+async def update_purchase_order(
+    purchase_order_id: int,
+    payload: PurchaseOrderUpdateRequest,
+    service: PurchaseOrderServiceDep,
+    _token: PurchaseOrderUpdateDep,
+) -> PurchaseOrderResponse:
+    log.info(
+        "purchase_order.update.request",
+        purchase_order_id=purchase_order_id,
+        status=payload.status.value,
+    )
+    order = await service.update(payload.to_domain(purchase_order_id))
+    return PurchaseOrderResponse.from_domain(order)
+
+
+@router.delete(
+    "/purchase-orders/{purchase_order_id}", status_code=status.HTTP_204_NO_CONTENT
+)
+async def delete_purchase_order(
+    purchase_order_id: int,
+    service: PurchaseOrderServiceDep,
+    _token: PurchaseOrderDeleteDep,
+) -> None:
+    log.info("purchase_order.delete.request", purchase_order_id=purchase_order_id)
+    await service.delete(purchase_order_id)
 
 
 @router.get("/purchase-orders", response_model=PurchaseOrderPageResponse)

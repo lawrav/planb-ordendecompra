@@ -1,4 +1,4 @@
-export type PersonType = 'PF' | 'PM'
+export type PersonType = 'PM' | 'PFAE'
 
 export type PurchaseOrderStatus = 'draft' | 'sent' | 'authorized' | 'cancelled'
 
@@ -25,8 +25,6 @@ export interface Supplier {
   legalName: string
   taxId: string
   address: string | null
-  phone: string | null
-  contractNumber: string | null
   advisor: Advisor | null
   executive: CompanyExecutive | null
 }
@@ -65,6 +63,7 @@ export interface PurchaseOrderItem {
 export interface PurchaseOrder {
   id: number
   orderNumber: string
+  contractNumber: string | null
   issuedOn: string
   scheduledPaymentDate: string
   status: PurchaseOrderStatus
@@ -78,8 +77,6 @@ export interface PurchaseOrder {
   items: PurchaseOrderItem[]
   subtotal: string
   discount: string
-  taxableAmount: string
-  taxAmount: string
   total: string
   requestedBy: string
   createdAt: string
@@ -116,11 +113,12 @@ export interface PurchaseOrderItemInput {
 }
 
 export interface PurchaseOrderInput {
-  orderNumber: string
   issuedOn?: string
   scheduledPaymentDate: string
-  status: PurchaseOrderStatus
-  endUserId: number
+  contractNumber?: string | null
+  endUserName: string
+  endUserTaxId: string
+  endUserPersonType: PersonType
   supplierId: number
   billingEntityId: number
   advisorId?: number | null
@@ -131,4 +129,8 @@ export interface PurchaseOrderInput {
   cfdiUsageId: number
   discount?: string
   item: PurchaseOrderItemInput
+}
+
+export interface PurchaseOrderUpdateInput extends PurchaseOrderInput {
+  status: PurchaseOrderStatus
 }

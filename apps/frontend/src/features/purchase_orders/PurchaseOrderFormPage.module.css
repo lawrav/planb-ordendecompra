@@ -292,6 +292,47 @@
   color: var(--on-surface-variant);
 }
 
+.personType {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gutter-md);
+  margin: 0;
+  padding: var(--gutter-sm) var(--gutter-md) var(--gutter-md);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+}
+
+.personTypeLegend {
+  padding-inline: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+  color: var(--on-surface-variant);
+}
+
+.checkOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--on-surface);
+  cursor: pointer;
+}
+
+.checkOption input {
+  inline-size: 1rem;
+  block-size: 1rem;
+  accent-color: var(--tertiary);
+  cursor: pointer;
+}
+
+.checkOption:focus-within {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
 @media (max-width: 767px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);

@@ -1,9 +1,14 @@
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 
 from backend.core.logging import log
 from backend.core.models import PagedResult, PaginationParams
-from backend.modules.purchase_orders.domain.commands import PurchaseOrderCreate
+from backend.modules.purchase_orders.domain.commands import (
+    PurchaseOrderCreate,
+    PurchaseOrderData,
+    PurchaseOrderUpdate,
+)
 from backend.modules.purchase_orders.domain.exceptions import (
     CatalogEntryNotFoundError,
     DiscountExceedsSubtotalError,
@@ -31,10 +36,25 @@ from backend.modules.purchase_orders.repository import (
     PurchaseOrderRepository,
 )
 
-# Fixed 16% VAT, applied to the amount after the discount.
-TAX_RATE = Decimal("0.16")
 CENT = Decimal("0.01")
 MAX_MODEL_YEAR_AGE = 10
+
+
+@dataclass(frozen=True, slots=True)
+class _ResolvedOrder:
+    """The catalogs and the amounts of an order, ready to be persisted."""
+
+    end_user: EndUser
+    supplier: Supplier
+    billing_entity: BillingEntity
+    asset_type: AssetType
+    payment_method: PaymentMethod
+    payment_term: PaymentTerm
+    cfdi_usage: CfdiUsage
+    item: PurchaseOrderItem
+    subtotal: Decimal
+    discount: Decimal
+    total: Decimal
 
 
 class PurchaseOrderService:
@@ -49,71 +69,30 @@ class PurchaseOrderService:
     async def create(self, command: PurchaseOrderCreate) -> PurchaseOrder:
         log.info(
             "purchase_order.create.start",
-            order_number=command.order_number,
-            end_user_id=command.end_user_id,
-            supplier_id=command.supplier_id,
+            end_user_tax_id=command.data.end_user.tax_id,
+            supplier_id=command.data.supplier_id,
         )
-        self._validate_model_year(command.item.model_year)
+        resolved = await self._resolve(command.data)
+        order_number = await self._repository.next_order_number()
 
-        end_user = await self._require_end_user(command.end_user_id)
-        supplier = await self._require_supplier(command.supplier_id)
-        billing_entity = await self._require_billing_entity(command.billing_entity_id)
-        asset_type = await self._require_asset_type(command.asset_type_id)
-        payment_method = await self._require_payment_method(command.payment_method_id)
-        payment_term = await self._require_payment_term(command.payment_term_id)
-        cfdi_usage = await self._require_cfdi_usage(command.cfdi_usage_id)
-        advisor = await self._resolve_advisor(command.advisor_id, supplier)
-        executive = await self._resolve_executive(command.executive_id, supplier)
-
-        supplier = self._with_contacts(supplier, advisor, executive)
-
-        line_total = self._money(command.item.quantity * command.item.unit_price)
-        subtotal = self._money(line_total)
-        discount = self._money(command.discount)
-        taxable_amount = self._money(subtotal - discount)
-        if taxable_amount < 0:
-            log.warning(
-                "purchase_order.create.discount_exceeds_subtotal",
-                order_number=command.order_number,
-            )
-            raise DiscountExceedsSubtotalError()
-        tax_amount = self._money(taxable_amount * TAX_RATE)
-        total = self._money(taxable_amount + tax_amount)
-
-        issued_on = command.issued_on or date.today()
-        item = PurchaseOrderItem(
-            id=None,
-            brand=command.item.brand,
-            model=command.item.model,
-            version=command.item.version,
-            model_year=command.item.model_year,
-            color=command.item.color,
-            serial_number=command.item.serial_number,
-            equipment=command.item.equipment,
-            image_url=command.item.image_url,
-            quantity=command.item.quantity,
-            unit_price=command.item.unit_price,
-            line_total=line_total,
-        )
         order = PurchaseOrder(
             id=None,
-            order_number=command.order_number,
-            issued_on=issued_on,
-            scheduled_payment_date=command.scheduled_payment_date,
-            status=command.status,
-            end_user=end_user,
-            supplier=supplier,
-            billing_entity=billing_entity,
-            asset_type=asset_type,
-            payment_method=payment_method,
-            payment_term=payment_term,
-            cfdi_usage=cfdi_usage,
-            items=[item],
-            subtotal=subtotal,
-            discount=discount,
-            taxable_amount=taxable_amount,
-            tax_amount=tax_amount,
-            total=total,
+            order_number=order_number,
+            contract_number=command.data.contract_number,
+            issued_on=command.data.issued_on or date.today(),
+            scheduled_payment_date=command.data.scheduled_payment_date,
+            status=PurchaseOrderStatus.DRAFT,
+            end_user=resolved.end_user,
+            supplier=resolved.supplier,
+            billing_entity=resolved.billing_entity,
+            asset_type=resolved.asset_type,
+            payment_method=resolved.payment_method,
+            payment_term=resolved.payment_term,
+            cfdi_usage=resolved.cfdi_usage,
+            items=[resolved.item],
+            subtotal=resolved.subtotal,
+            discount=resolved.discount,
+            total=resolved.total,
             requested_by_user_id=command.requested_by_user_id,
             requested_by_name=command.requested_by_name,
             created_at=datetime.now(UTC),  # replaced by the database clock on insert
@@ -127,6 +106,52 @@ class PurchaseOrderService:
             total=str(created.total),
         )
         return created
+
+    async def update(self, command: PurchaseOrderUpdate) -> PurchaseOrder:
+        log.info(
+            "purchase_order.update.start",
+            purchase_order_id=command.purchase_order_id,
+            status=command.status.value,
+        )
+        current = await self._repository.get_by_id(command.purchase_order_id)
+        if current is None:
+            raise PurchaseOrderNotFoundError(command.purchase_order_id)
+
+        resolved = await self._resolve(command.data)
+        updated = await self._repository.update(
+            replace(
+                current,
+                contract_number=command.data.contract_number,
+                issued_on=command.data.issued_on or current.issued_on,
+                scheduled_payment_date=command.data.scheduled_payment_date,
+                status=command.status,
+                end_user=resolved.end_user,
+                supplier=resolved.supplier,
+                billing_entity=resolved.billing_entity,
+                asset_type=resolved.asset_type,
+                payment_method=resolved.payment_method,
+                payment_term=resolved.payment_term,
+                cfdi_usage=resolved.cfdi_usage,
+                items=[resolved.item],
+                subtotal=resolved.subtotal,
+                discount=resolved.discount,
+                total=resolved.total,
+            )
+        )
+        log.info(
+            "purchase_order.updated",
+            purchase_order_id=updated.id,
+            status=updated.status.value,
+        )
+        return updated
+
+    async def delete(self, purchase_order_id: int) -> None:
+        log.info("purchase_order.delete.start", purchase_order_id=purchase_order_id)
+        current = await self._repository.get_by_id(purchase_order_id)
+        if current is None:
+            raise PurchaseOrderNotFoundError(purchase_order_id)
+        await self._repository.delete(purchase_order_id)
+        log.info("purchase_order.deleted", purchase_order_id=purchase_order_id)
 
     async def get(
         self, purchase_order_id: int, *, can_find: bool, user_id: int
@@ -155,6 +180,7 @@ class PurchaseOrderService:
         log.info(
             "purchase_order.list_orders.start",
             query=query,
+            status=status.value if status else None,
             page=pagination.page,
             size=pagination.size,
         )
@@ -199,6 +225,58 @@ class PurchaseOrderService:
 
     async def list_asset_types(self) -> list[AssetType]:
         return await self._catalog_repository.list_asset_types()
+
+    async def _resolve(self, data: PurchaseOrderData) -> _ResolvedOrder:
+        """Resolves the catalogs of the order and calculates its amounts."""
+        self._validate_model_year(data.item.model_year)
+
+        end_user = await self._catalog_repository.upsert_end_user(data.end_user)
+        supplier = await self._require_supplier(data.supplier_id)
+        billing_entity = await self._require_billing_entity(data.billing_entity_id)
+        asset_type = await self._require_asset_type(data.asset_type_id)
+        payment_method = await self._require_payment_method(data.payment_method_id)
+        payment_term = await self._require_payment_term(data.payment_term_id)
+        cfdi_usage = await self._require_cfdi_usage(data.cfdi_usage_id)
+        advisor = await self._resolve_advisor(data.advisor_id, supplier)
+        executive = await self._resolve_executive(data.executive_id, supplier)
+
+        supplier = self._with_contacts(supplier, advisor, executive)
+
+        line_total = self._money(data.item.quantity * data.item.unit_price)
+        subtotal = self._money(line_total)
+        discount = self._money(data.discount)
+        total = self._money(subtotal - discount)
+        if total < 0:
+            log.warning("purchase_order.discount_exceeds_subtotal")
+            raise DiscountExceedsSubtotalError()
+
+        item = PurchaseOrderItem(
+            id=None,
+            brand=data.item.brand,
+            model=data.item.model,
+            version=data.item.version,
+            model_year=data.item.model_year,
+            color=data.item.color,
+            serial_number=data.item.serial_number,
+            equipment=data.item.equipment,
+            image_url=data.item.image_url,
+            quantity=data.item.quantity,
+            unit_price=data.item.unit_price,
+            line_total=line_total,
+        )
+        return _ResolvedOrder(
+            end_user=end_user,
+            supplier=supplier,
+            billing_entity=billing_entity,
+            asset_type=asset_type,
+            payment_method=payment_method,
+            payment_term=payment_term,
+            cfdi_usage=cfdi_usage,
+            item=item,
+            subtotal=subtotal,
+            discount=discount,
+            total=total,
+        )
 
     @staticmethod
     def _money(value: Decimal) -> Decimal:
@@ -246,12 +324,6 @@ class PurchaseOrderService:
         if executive is None:
             raise CatalogEntryNotFoundError("company_executive", executive_id)
         return executive
-
-    async def _require_end_user(self, end_user_id: int) -> EndUser:
-        end_user = await self._catalog_repository.get_end_user(end_user_id)
-        if end_user is None:
-            raise CatalogEntryNotFoundError("end_user", end_user_id)
-        return end_user
 
     async def _require_supplier(self, supplier_id: int) -> Supplier:
         supplier = await self._catalog_repository.get_supplier(supplier_id)

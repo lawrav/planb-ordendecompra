@@ -12,9 +12,11 @@ This project demonstrates how to structure a production-style FastAPI service:
 
 - **Users** — OAuth2 password grant authentication (JWT access tokens carrying
   role/permission claims) plus admin-managed user creation, updates and
-  deactivation. A default admin user is bootstrapped on startup from the
+  deletion. A default admin user is bootstrapped on startup from the
   `APP_ADMIN__USERNAME`/`APP_ADMIN__PASSWORD_HASH` env vars (the latter already
   bcrypt-hashed). Token signing uses `APP_JWT__SECRET_KEY` (see `.env.local`).
+  The application maintains its two roles (`admin` and `ventas`) on startup:
+  any other role is replaced and its accounts move to `ventas`.
 
 - **Purchase orders** — capture of purchase orders for assets (equipment,
   machinery, transport vehicles, luxury cars) and generation of the official

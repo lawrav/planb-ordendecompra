@@ -1,14 +1,19 @@
-import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AppBar } from '../../app/AppBar'
-import { ArrowLeftIcon, DownloadIcon } from '../../app/icons'
+import { ArrowLeftIcon, DownloadIcon, PencilIcon, TrashIcon } from '../../app/icons'
 import { LinkButton } from '../../app/LinkButton'
 import { Badge } from '../../components/Badge'
 import { Button } from '../../components/Button'
 import { Section } from '../../components/Section'
 import { SummaryList, type SummaryItem } from '../../components/SummaryList'
-import { downloadPurchaseOrderPdf, getPurchaseOrder } from '../../lib/api/purchaseOrders'
+import {
+  deletePurchaseOrder,
+  downloadPurchaseOrderPdf,
+  getPurchaseOrder,
+} from '../../lib/api/purchaseOrders'
 import { useApiQuery } from '../../lib/api/useApiQuery'
+import { useAuth } from '../../lib/auth/AuthContext'
 import { formatAmount } from '../../lib/format/currency'
 import { formatDate } from '../../lib/format/date'
 import type { PurchaseOrderStatus } from '../../types/purchaseOrders'
@@ -31,6 +36,9 @@ const STATUS_LABEL: Record<PurchaseOrderStatus, string> = {
 export function PurchaseOrderDetailPage() {
   const { purchaseOrderId } = useParams()
   const id = Number(purchaseOrderId)
+  const navigate = useNavigate()
+  const { user } = useAuth()
+  const isAdmin = user?.roles.includes('admin') ?? false
 
   const { data: order, error, isLoading } = useApiQuery(
     () => getPurchaseOrder(id),
@@ -39,6 +47,9 @@ export function PurchaseOrderDetailPage() {
 
   const [pdfUrl, setPdfUrl] = useState<string | null>(null)
   const [pdfError, setPdfError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const confirmDialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
     if (!Number.isFinite(id)) return
@@ -73,6 +84,21 @@ export function PurchaseOrderDetailPage() {
     link.remove()
   }
 
+  async function handleConfirmDelete() {
+    setIsDeleting(true)
+    setActionError(null)
+    try {
+      await deletePurchaseOrder(id)
+      confirmDialogRef.current?.close()
+      navigate('/purchase-orders')
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'No se pudo eliminar la orden de compra.',
+      )
+      setIsDeleting(false)
+    }
+  }
+
   if (isLoading) {
     return (
       <main className={styles.state}>
@@ -94,17 +120,37 @@ export function PurchaseOrderDetailPage() {
 
   const item = order.items[0]
 
+  const generalItems: SummaryItem[] = [
+    { label: 'Número de orden', value: order.orderNumber, mono: true },
+    { label: 'Contrato', value: order.contractNumber ?? '—', mono: true },
+    { label: 'Fecha de orden', value: formatDate(order.issuedOn), mono: true },
+    {
+      label: 'Fecha programada de pago',
+      value: formatDate(order.scheduledPaymentDate),
+      mono: true,
+    },
+    { label: 'Solicitó', value: order.requestedBy },
+  ]
+
   const endUserItems: SummaryItem[] = [
-    { label: 'Nombre', value: `(${order.endUser.personType}) ${order.endUser.fullName}` },
+    { label: 'Nombre', value: order.endUser.fullName },
     { label: 'RFC', value: order.endUser.taxId, mono: true },
-    { label: 'Número de contrato', value: order.endUser.contractNumber ?? '—', mono: true },
+    {
+      label: 'Tipo de persona',
+      value:
+        order.endUser.personType === 'PM'
+          ? 'PM — Persona moral'
+          : 'PFAE — Persona física con actividades empresariales',
+    },
   ]
 
   const supplierItems: SummaryItem[] = [
     { label: 'Razón social', value: order.supplier.legalName },
     { label: 'RFC', value: order.supplier.taxId, mono: true },
-    { label: 'Contrato', value: order.supplier.contractNumber ?? '—', mono: true },
-    { label: 'Teléfono', value: order.supplier.phone ?? '—', mono: true },
+    {
+      label: 'Domicilio',
+      value: order.supplier.address?.split('|').join(', ') ?? '—',
+    },
     {
       label: 'Asesor',
       value: order.supplier.advisor
@@ -129,12 +175,11 @@ export function PurchaseOrderDetailPage() {
     { label: 'Método de pago', value: `${order.paymentMethod.code} ${order.paymentMethod.name}` },
     { label: 'Forma de pago', value: `${order.paymentTerm.code} ${order.paymentTerm.name}` },
     { label: 'Uso de CFDI', value: `${order.cfdiUsage.code} ${order.cfdiUsage.name}` },
-    { label: 'Fecha programada de pago', value: formatDate(order.scheduledPaymentDate), mono: true },
   ]
 
   const equipmentItems: SummaryItem[] = [
     { label: 'Marca', value: item?.brand ?? '—' },
-    { label: 'Unidad', value: item?.model ?? '—' },
+    { label: 'Modelo', value: item?.model ?? '—' },
     { label: 'Versión', value: item?.version ?? '—' },
     { label: 'Año modelo', value: item?.modelYear ?? '—', mono: true },
     { label: 'Color', value: item?.color ?? '—' },
@@ -158,10 +203,30 @@ export function PurchaseOrderDetailPage() {
         title={`Orden de compra ${order.orderNumber}`}
         subtitle={`Emitida el ${formatDate(order.issuedOn)} por ${order.requestedBy}`}
         actions={
-          <Button variant="accent" onClick={handleDownload} disabled={!pdfUrl}>
-            <DownloadIcon size={16} />
-            <span>Descargar PDF</span>
-          </Button>
+          <>
+            {isAdmin && (
+              <LinkButton variant="secondary" to={`/purchase-orders/${order.id}/editar`}>
+                <PencilIcon size={16} />
+                <span>Editar</span>
+              </LinkButton>
+            )}
+            {isAdmin && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setActionError(null)
+                  confirmDialogRef.current?.showModal()
+                }}
+              >
+                <TrashIcon size={16} />
+                <span>Eliminar</span>
+              </Button>
+            )}
+            <Button variant="accent" onClick={handleDownload} disabled={!pdfUrl}>
+              <DownloadIcon size={16} />
+              <span>Descargar PDF</span>
+            </Button>
+          </>
         }
       />
 
@@ -171,6 +236,12 @@ export function PurchaseOrderDetailPage() {
           Historial de órdenes
         </Link>
 
+        {actionError && (
+          <p className={styles.error} role="alert">
+            {actionError}
+          </p>
+        )}
+
         <div className={styles.headline}>
           <h2 className={styles.orderTitle}>Orden {order.orderNumber}</h2>
           <Badge tone={STATUS_TONE[order.status]}>{STATUS_LABEL[order.status]}</Badge>
@@ -178,7 +249,11 @@ export function PurchaseOrderDetailPage() {
 
         <div className={styles.layout}>
           <div className={styles.details}>
-            <Section title="Cliente final">
+            <Section title="Datos generales">
+              <SummaryList items={generalItems} columns={2} />
+            </Section>
+
+            <Section title="Usuario final">
               <SummaryList items={endUserItems} />
             </Section>
 
@@ -231,14 +306,6 @@ export function PurchaseOrderDetailPage() {
                   <dt>Descuento</dt>
                   <dd className={styles.mono}>{formatAmount(order.discount)}</dd>
                 </div>
-                <div>
-                  <dt>Base imponible</dt>
-                  <dd className={styles.mono}>{formatAmount(order.taxableAmount)}</dd>
-                </div>
-                <div>
-                  <dt>IVA (16 %)</dt>
-                  <dd className={styles.mono}>{formatAmount(order.taxAmount)}</dd>
-                </div>
                 <div className={styles.totalRow}>
                   <dt>Total</dt>
                   <dd className={styles.total}>{formatAmount(order.total)} MXN</dd>
@@ -271,6 +338,38 @@ export function PurchaseOrderDetailPage() {
           </aside>
         </div>
       </main>
+
+      <dialog
+        ref={confirmDialogRef}
+        className={styles.dialog}
+        aria-labelledby="delete-order-title"
+      >
+        <h2 id="delete-order-title" className={styles.dialogTitle}>
+          ¿Eliminar la orden {order.orderNumber}?
+        </h2>
+        <p className={styles.dialogText}>
+          La orden se borra de la base de datos y su PDF deja de estar disponible. Esta acción no
+          se puede deshacer.
+        </p>
+        <div className={styles.dialogActions}>
+          <button
+            type="button"
+            data-variant="ghost"
+            autoFocus
+            onClick={() => confirmDialogRef.current?.close()}
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            data-variant="danger"
+            disabled={isDeleting}
+            onClick={handleConfirmDelete}
+          >
+            {isDeleting ? 'Eliminando…' : 'Eliminar'}
+          </button>
+        </div>
+      </dialog>
     </>
   )
 }

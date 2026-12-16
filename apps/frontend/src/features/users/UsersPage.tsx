@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { AppBar } from '../../app/AppBar'
-import { PlusIcon, SearchIcon } from '../../app/icons'
-import { createUser, disableUser, listRoles, listUsers, updateUser } from '../../lib/api/users'
+import { PlusIcon, SearchIcon, TrashIcon } from '../../app/icons'
+import { createUser, deleteUser, listRoles, listUsers, updateUser } from '../../lib/api/users'
 import { useApiQuery } from '../../lib/api/useApiQuery'
 import { useAuth } from '../../lib/auth/AuthContext'
 import { formatDateTime } from '../../lib/format/date'
@@ -58,7 +58,7 @@ export function UsersPage() {
   const editDialogRef = useRef<HTMLDialogElement>(null)
   const confirmDialogRef = useRef<HTMLDialogElement>(null)
   const [editingUser, setEditingUser] = useState<User | null>(null)
-  const [disablingUser, setDisablingUser] = useState<User | null>(null)
+  const [deletingUser, setDeletingUser] = useState<User | null>(null)
 
   function refresh() {
     setRefreshKey((key) => key + 1)
@@ -75,9 +75,9 @@ export function UsersPage() {
     editDialogRef.current?.showModal()
   }
 
-  function openDisableDialog(user: User) {
+  function openDeleteDialog(user: User) {
     setActionError(null)
-    setDisablingUser(user)
+    setDeletingUser(user)
     confirmDialogRef.current?.showModal()
   }
 
@@ -119,15 +119,15 @@ export function UsersPage() {
     }
   }
 
-  async function handleConfirmDisable() {
-    if (!disablingUser) return
+  async function handleConfirmDelete() {
+    if (!deletingUser) return
     try {
-      await disableUser(disablingUser.id)
+      await deleteUser(deletingUser.id)
       confirmDialogRef.current?.close()
-      setDisablingUser(null)
+      setDeletingUser(null)
       refresh()
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'No se pudo desactivar el usuario')
+      setActionError(err instanceof Error ? err.message : 'No se pudo eliminar el usuario')
     }
   }
 
@@ -187,8 +187,7 @@ export function UsersPage() {
                   <tr>
                     <th>Usuario</th>
                     <th>Correo</th>
-                    <th>Roles</th>
-                    <th>Estatus</th>
+                    <th>Rol</th>
                     <th>Alta</th>
                     <th>
                       <span className={styles.srOnly}>Acciones</span>
@@ -213,13 +212,6 @@ export function UsersPage() {
                           </ul>
                         )}
                       </td>
-                      <td>
-                        <span
-                          className={`${styles.badge} ${user.isActive ? styles.badgeActive : styles.badgeDisabled}`}
-                        >
-                          {user.isActive ? 'Activo' : 'Desactivado'}
-                        </span>
-                      </td>
                       <td className={styles.muted}>{formatDateTime(user.createdAt)}</td>
                       <td className={styles.actions}>
                         {(isAdmin || currentUser?.userId === user.id) && (
@@ -231,14 +223,17 @@ export function UsersPage() {
                             Editar
                           </button>
                         )}
-                        {isAdmin && user.isActive && (
+                        {isAdmin && currentUser?.userId !== user.id && (
                           <button
                             type="button"
                             data-size="sm"
                             data-variant="ghost"
-                            onClick={() => openDisableDialog(user)}
+                            className={styles.iconButton}
+                            aria-label={`Eliminar a ${user.username}`}
+                            title={`Eliminar a ${user.username}`}
+                            onClick={() => openDeleteDialog(user)}
                           >
-                            Desactivar
+                            <TrashIcon size={15} />
                           </button>
                         )}
                       </td>
@@ -246,7 +241,7 @@ export function UsersPage() {
                   ))}
                   {data.items.length === 0 && (
                     <tr>
-                      <td colSpan={6} className={styles.muted}>
+                      <td colSpan={5} className={styles.muted}>
                         No hay usuarios que coincidan con la búsqueda.
                       </td>
                     </tr>
@@ -345,13 +340,14 @@ export function UsersPage() {
       <dialog
         ref={confirmDialogRef}
         className={styles.dialog}
-        aria-labelledby="disable-user-title"
+        aria-labelledby="delete-user-title"
       >
-        <h2 id="disable-user-title" className={styles.dialogTitle}>
-          ¿Desactivar a {disablingUser?.username}?
+        <h2 id="delete-user-title" className={styles.dialogTitle}>
+          ¿Eliminar a {deletingUser?.username}?
         </h2>
         <p className={styles.dialogText}>
-          Este usuario ya no podrá iniciar sesión. La acción no borra su registro.
+          El usuario se borra de la base de datos y ya no podrá iniciar sesión. Las órdenes que
+          haya capturado se conservan con su nombre. Esta acción no se puede deshacer.
         </p>
         <div className={styles.dialogActions}>
           <button
@@ -360,13 +356,13 @@ export function UsersPage() {
             autoFocus
             onClick={() => {
               confirmDialogRef.current?.close()
-              setDisablingUser(null)
+              setDeletingUser(null)
             }}
           >
             Cancelar
           </button>
-          <button type="button" data-variant="danger" onClick={handleConfirmDisable}>
-            Desactivar
+          <button type="button" data-variant="danger" onClick={handleConfirmDelete}>
+            Eliminar
           </button>
         </div>
       </dialog>

@@ -1,13 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../lib/auth/AuthContext'
 import { getAccessibleModules } from './modules'
-import {
-  ChevronUpDownIcon,
-  HomeIcon,
-  SignOutIcon,
-  UserIcon,
-} from './icons'
+import { CloseIcon, HomeIcon, MenuIcon, SignOutIcon } from './icons'
 import logo from '../assets/planb-logo.png'
 import styles from './AppBar.module.css'
 
@@ -20,138 +15,140 @@ interface AppBarProps {
   actions?: ReactNode
 }
 
-type OpenMenu = 'modules' | 'account' | null
-
 /**
- * Barra superior de la aplicación: marca, título del módulo, menú de módulos,
- * sesión del usuario y acciones de la pantalla.
+ * Barra superior de la aplicación: marca, título del módulo y acciones de la
+ * pantalla. La navegación vive en el panel lateral que abre el botón de
+ * hamburguesa.
  */
 export function AppBar({ title, subtitle, actions }: AppBarProps) {
   const { user, isAuthenticated, logout } = useAuth()
   const modules = getAccessibleModules(user)
-  const [openMenu, setOpenMenu] = useState<OpenMenu>(null)
-  const barRef = useRef<HTMLElement>(null)
-
-  // Any click outside the bar closes the open menu.
-  useEffect(() => {
-    if (!openMenu) return
-    function handlePointerDown(event: PointerEvent) {
-      if (!barRef.current?.contains(event.target as Node)) setOpenMenu(null)
-    }
-    document.addEventListener('pointerdown', handlePointerDown)
-    return () => document.removeEventListener('pointerdown', handlePointerDown)
-  }, [openMenu])
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   useEffect(() => {
-    if (!openMenu) return
+    if (!isMenuOpen) return
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setOpenMenu(null)
+      if (event.key === 'Escape') setIsMenuOpen(false)
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [openMenu])
+  }, [isMenuOpen])
 
   if (!isAuthenticated) return null
 
   return (
-    <header className={styles.bar} ref={barRef}>
-      <div className={styles.inner}>
-        <div className={styles.left}>
-          <Link to="/" className={styles.brand} aria-label="Plan b) Arrendadora, ir al inicio">
-            <img src={logo} alt="Plan b) Arrendadora" className={styles.logo} height={32} />
-          </Link>
-          <span className={styles.divider} aria-hidden="true" />
-
-          <div className={styles.titleBlock}>
-            <h1 className={styles.title}>{title}</h1>
-            {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+    <>
+      <header className={styles.bar}>
+        <div className={styles.inner}>
+          <div className={styles.left}>
             <button
               type="button"
-              className={styles.switchButton}
-              aria-label="Cambiar de módulo"
-              aria-haspopup="menu"
-              aria-expanded={openMenu === 'modules'}
-              onClick={() => setOpenMenu(openMenu === 'modules' ? null : 'modules')}
+              className={styles.menuButton}
+              aria-label="Abrir el menú"
+              aria-haspopup="dialog"
+              aria-expanded={isMenuOpen}
+              aria-controls="app-menu"
+              onClick={() => setIsMenuOpen(true)}
             >
-              <ChevronUpDownIcon size={16} />
+              <MenuIcon size={20} />
             </button>
 
-            {openMenu === 'modules' && (
-              <ul className={styles.menu} aria-label="Módulos">
-                <li>
+            <Link to="/" className={styles.brand} aria-label="Plan b) Arrendadora, ir al inicio">
+              <img src={logo} alt="Plan b) Arrendadora" className={styles.logo} height={32} />
+            </Link>
+            <span className={styles.divider} aria-hidden="true" />
+
+            <div className={styles.titleBlock}>
+              <h1 className={styles.title}>{title}</h1>
+              {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+            </div>
+          </div>
+
+          <div className={styles.right}>
+            {actions && <div className={styles.actions}>{actions}</div>}
+          </div>
+        </div>
+      </header>
+
+      {isMenuOpen && (
+        <div
+          className={styles.overlay}
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setIsMenuOpen(false)
+          }}
+        >
+          <nav
+            id="app-menu"
+            className={styles.drawer}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menú principal"
+          >
+            <div className={styles.drawerHeader}>
+              <img src={logo} alt="" className={styles.drawerLogo} height={28} />
+              <button
+                type="button"
+                className={styles.drawerClose}
+                aria-label="Cerrar el menú"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <CloseIcon size={18} />
+              </button>
+            </div>
+
+            <ul className={styles.drawerList}>
+              <li>
+                <NavLink
+                  to="/"
+                  end
+                  className={({ isActive }) =>
+                    [styles.drawerItem, isActive ? styles.drawerItemActive : '']
+                      .filter(Boolean)
+                      .join(' ')
+                  }
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <HomeIcon size={18} />
+                  Inicio
+                </NavLink>
+              </li>
+              {modules.map(({ path, title: moduleTitle, icon: ModuleIcon }) => (
+                <li key={path}>
                   <NavLink
-                    to="/"
+                    to={path}
                     end
                     className={({ isActive }) =>
-                      [styles.menuItem, isActive ? styles.menuItemActive : '']
+                      [styles.drawerItem, isActive ? styles.drawerItemActive : '']
                         .filter(Boolean)
                         .join(' ')
                     }
-                    onClick={() => setOpenMenu(null)}
+                    onClick={() => setIsMenuOpen(false)}
                   >
-                    <HomeIcon size={16} />
-                    Inicio
+                    <ModuleIcon size={18} />
+                    {moduleTitle}
                   </NavLink>
                 </li>
-                {modules.map(({ path, title: moduleTitle, icon: ModuleIcon }) => (
-                  <li key={path}>
-                    <NavLink
-                      to={path}
-                      end
-                      className={({ isActive }) =>
-                        [styles.menuItem, isActive ? styles.menuItemActive : '']
-                          .filter(Boolean)
-                          .join(' ')
-                      }
-                      onClick={() => setOpenMenu(null)}
-                    >
-                      <ModuleIcon size={16} />
-                      {moduleTitle}
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+              ))}
+            </ul>
+
+            <div className={styles.drawerFooter}>
+              <p className={styles.drawerUser}>Sesión de {user?.username}</p>
+              <button
+                type="button"
+                className={styles.drawerItem}
+                onClick={() => {
+                  setIsMenuOpen(false)
+                  logout()
+                }}
+              >
+                <SignOutIcon size={18} />
+                Cerrar sesión
+              </button>
+            </div>
+          </nav>
         </div>
-
-        <div className={styles.right}>
-          <div className={styles.account}>
-            <button
-              type="button"
-              className={styles.chip}
-              aria-haspopup="menu"
-              aria-expanded={openMenu === 'account'}
-              onClick={() => setOpenMenu(openMenu === 'account' ? null : 'account')}
-            >
-              <UserIcon size={16} />
-              <span className={styles.chipLabel}>Solicitante: {user?.username}</span>
-              <span className={styles.chipChevron} aria-hidden="true">
-                <ChevronUpDownIcon size={14} />
-              </span>
-            </button>
-
-            {openMenu === 'account' && (
-              <div className={`${styles.menu} ${styles.menuAccount}`}>
-                <p className={styles.menuCaption}>Sesión de {user?.username}</p>
-                <button
-                  type="button"
-                  className={styles.menuItem}
-                  onClick={() => {
-                    setOpenMenu(null)
-                    logout()
-                  }}
-                >
-                  <SignOutIcon size={16} />
-                  Cerrar sesión
-                </button>
-              </div>
-            )}
-          </div>
-
-          {actions && <div className={styles.actions}>{actions}</div>}
-        </div>
-      </div>
-    </header>
+      )}
+    </>
   )
 }

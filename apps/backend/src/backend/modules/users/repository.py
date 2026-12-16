@@ -27,7 +27,9 @@ class RoleRepository:
         log.debug("user.repository.list_roles.start")
         stmt = select(RoleORM).order_by(RoleORM.name)
         orms = (await self._session.execute(stmt)).scalars().all()
-        roles = [Role(id=orm.id, name=orm.name, permissions=orm.permissions) for orm in orms]
+        roles = [
+            Role(id=orm.id, name=orm.name, permissions=orm.permissions) for orm in orms
+        ]
         log.debug("user.repository.list_roles.end", returned=len(roles))
         return roles
 
@@ -62,7 +64,11 @@ class UserRepository:
             count_stmt = count_stmt.where(name_filter)
 
         total_items = (await self._session.execute(count_stmt)).scalar_one()
-        stmt = stmt.order_by(UserORM.username).offset(pagination.offset).limit(pagination.size)
+        stmt = (
+            stmt.order_by(UserORM.username)
+            .offset(pagination.offset)
+            .limit(pagination.size)
+        )
         orms = (await self._session.execute(stmt)).scalars().all()
         result = PagedResult(
             items=[self._to_domain(orm) for orm in orms],
@@ -117,16 +123,14 @@ class UserRepository:
         await self._session.refresh(orm)
         return self._to_domain(orm)
 
-    async def disable(self, user_id: int) -> User:
-        log.debug("user.repository.disable", user_id=user_id)
+    async def delete(self, user_id: int) -> None:
+        """Removes the user; the roles assigned to it go away with it."""
+        log.debug("user.repository.delete", user_id=user_id)
         orm = await self._session.get(UserORM, user_id)
         if orm is None:
             raise ResourceNotFoundError(resource_id=user_id, resource_name="user")
-        orm.is_active = False
-        self._session.add(orm)
+        await self._session.delete(orm)
         await self._session.commit()
-        await self._session.refresh(orm)
-        return self._to_domain(orm)
 
     @staticmethod
     def _to_domain(orm: UserORM) -> User:

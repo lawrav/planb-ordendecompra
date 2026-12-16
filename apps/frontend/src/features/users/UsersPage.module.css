@@ -128,21 +128,22 @@
   font-weight: 600;
 }
 
-.badgeActive {
-  background: var(--success-container);
-  color: var(--on-success-container);
-}
-
-.badgeDisabled {
-  background: var(--error-container);
-  color: var(--on-error-container);
-}
-
 .actions {
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
   white-space: nowrap;
+}
+
+/* Botón de icono: elipse cuadrada con solo el pictograma. */
+.iconButton {
+  padding: 0.4rem 0.5rem;
+  color: var(--error);
+}
+
+.iconButton:hover:not(:disabled) {
+  color: var(--error);
+  border-color: var(--error);
 }
 
 .srOnly {
@@ -305,57 +306,6 @@
   justify-content: flex-end;
   gap: 0.5rem;
   margin-block-start: 0.5rem;
-}
-
-/* ---- Role picker ---- */
-
-.roleSelected {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  min-block-size: 2rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rolePill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15rem;
-  padding: 0.25rem 0.3rem 0.25rem 0.75rem;
-  border-radius: var(--radius-full);
-  background: var(--tertiary-container);
-  color: var(--on-tertiary-container);
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
-.rolePill button {
-  display: grid;
-  place-items: center;
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: inherit;
-  font-size: 1rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.rolePill button:hover:not(:disabled) {
-  background: var(--tertiary);
-  color: #fff;
-}
-
-.roleEmpty {
-  align-self: center;
-  font-size: 0.75rem;
-  line-height: 1.125rem;
-  color: var(--on-surface-variant);
 }
 
 @media (max-width: 700px) {

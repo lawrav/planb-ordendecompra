@@ -1,12 +1,15 @@
 ---
-version: 1.0.0
-updated: 2026-12-14
+version: 1.2.0
+updated: 2026-12-16
 ---
 
 # Relational Model — orden-compra
 
 Modelo de datos del módulo de órdenes de compra. El alcance funcional está en
-[`func-spec.md`](func-spec.md) y el contrato HTTP en [`api.md`](api.md).
+[`func-spec.md`](func-spec.md) y el contrato HTTP en [`api.md`](api.md). Los
+ajustes de roles y permisos del ajuste
+[`003-ajustes-ui-roles`](../003-ajustes-ui-roles/db-schema.md) se describen
+allí.
 
 En la versión 1 los catálogos se administran **directamente en la base de
 datos**: no hay pantallas de alta ni de edición en la aplicación, solo lectura.
@@ -90,7 +93,7 @@ Table cfdi_usages {
 
 Table asset_types {
   id          integer       [pk, increment]
-  code        varchar(50)   [not null, unique, note: 'en la v1 solo Auto; el modelo admite más tipos después']
+  code        varchar(50)   [not null, unique, note: 'auto | maquinaria | equipo']
   name        varchar(150)  [not null]
   created_at  timestamp     [default: `CURRENT_TIMESTAMP`]
   updated_at  timestamp     [default: `CURRENT_TIMESTAMP`]
@@ -105,7 +108,7 @@ Table end_users {
   tax_id           varchar(13)   [not null, unique, note: 'RFC del cliente final: identificador único']
   full_name        varchar(255)  [not null]
   contract_number  varchar(50)   [note: 'número de contrato del cliente final']
-  person_type      varchar(2)    [not null, note: 'PF (persona física) o PM (persona moral)']
+  person_type      varchar(4)    [not null, note: 'PM (persona moral) o PFAE (persona física con actividades empresariales)']
   created_at       timestamp     [default: `CURRENT_TIMESTAMP`]
   updated_at       timestamp     [default: `CURRENT_TIMESTAMP`]
 
@@ -165,7 +168,8 @@ Table billing_entities {
 
 Table purchase_orders {
   id                     integer        [pk, increment]
-  order_number           varchar(50)    [not null, note: 'capturado a mano; puede repetirse']
+  order_number           varchar(50)    [not null, note: 'asignado por la aplicación: consecutivo desde 0001']
+  contract_number        varchar(50)    [note: 'número de contrato de la orden; lo asigna el admin']
   issued_on              date           [not null, note: 'fecha de emisión de la orden']
   scheduled_payment_date date           [not null, note: 'fecha programada de pago al proveedor']
   status                 varchar(20)    [not null, default: 'draft', note: 'draft | sent | authorized | cancelled; solo se guarda como dato']
@@ -180,10 +184,8 @@ Table purchase_orders {
   cfdi_usage_id          integer        [not null, ref: > cfdi_usages.id]
   subtotal               numeric(14,2)  [not null, note: 'suma de los totales de las partidas']
   discount               numeric(14,2)  [not null, default: 0]
-  taxable_amount         numeric(14,2)  [not null, note: 'subtotal menos descuento']
-  tax_amount             numeric(14,2)  [not null, note: '16 % de la base imponible']
-  total                  numeric(14,2)  [not null, note: 'base imponible más IVA']
-  requested_by_user_id   integer        [not null, ref: > users.id]
+  total                  numeric(14,2)  [not null, note: 'subtotal menos descuento; los vehículos ya traen el IVA']
+  requested_by_user_id   integer        [ref: > users.id, note: 'puede quedar nulo si se borra al usuario']
   requested_by_name      varchar(150)   [not null, note: 'nombre del usuario que capturó la orden, al momento de guardarla']
   created_at             timestamp      [default: `CURRENT_TIMESTAMP`]
   updated_at             timestamp      [default: `CURRENT_TIMESTAMP`]
@@ -220,12 +222,13 @@ Table purchase_order_items {
 
 ## Cambios en tablas existentes
 
-- `users`: sin cambios. La columna `id` se referencia desde
+- `users`: la columna `id` se referencia desde
   `purchase_orders.requested_by_user_id` para registrar quién capturó la orden.
-- `roles`: sin cambios de columnas. Los roles que usan el módulo
-  (`director_general`, `sales_agent`) los crea el administrador de la base de
-  datos con los permisos `catalogs:list`, `purchase_orders:create`,
-  `purchase_orders:find` y `purchase_orders:list`.
+  La referencia es **opcional** (`ON DELETE SET NULL`): al borrar a un usuario
+  sus órdenes se conservan con el nombre de quien las capturó.
+- `roles`: sin cambios de columnas. Los dos roles de la aplicación (`admin` y
+  `ventas`) los crea y mantiene la propia aplicación al arrancar; sus
+  permisos se describen en la sección siguiente.
 
 ## Permisos del módulo
 
@@ -235,5 +238,8 @@ Table purchase_order_items {
 | `purchase_orders:create` | Capturar una orden de compra |
 | `purchase_orders:find` | Abrir el detalle y descargar el PDF de cualquier orden |
 | `purchase_orders:list` | Consultar el historial de órdenes |
+| `purchase_orders:update` | Editar una orden (número de contrato y estatus) |
+| `purchase_orders:delete` | Eliminar una orden de compra |
 
-El rol `admin` ya existe con el comodín `*`.
+El rol `admin` ya existe con el comodín `*`; el rol `ventas` lleva los cuatro
+primeros permisos.

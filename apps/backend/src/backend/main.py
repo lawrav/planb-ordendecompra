@@ -26,7 +26,7 @@ from backend.core.spa import register_spa
 from backend.core.version import APP_VERSION
 from backend.db.session import SessionLocal, engine
 from backend.modules.purchase_orders.router import router as purchase_orders_router
-from backend.modules.users.bootstrap import ensure_admin_user
+from backend.modules.users.bootstrap import ensure_admin_user, ensure_roles
 from backend.modules.users.router import router as users_router
 
 
@@ -39,6 +39,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await asyncio.to_thread(upgrade_schema_to_head)
         log.info("schema.migrated")
     async with SessionLocal() as session:
+        await ensure_roles(session)
         await ensure_admin_user(session)
         await session.commit()
     log.info("app.startup")

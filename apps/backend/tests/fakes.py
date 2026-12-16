@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 
+from backend.core.exceptions import ResourceNotFoundError
 from backend.core.models import PagedResult, PaginationParams
 from backend.modules.users.domain.models import Role, User
 
@@ -89,7 +90,14 @@ class FakeUserRepository:
         self._items[user_id] = updated
         return updated
 
-    async def disable(self, user_id: int) -> User:
+    async def delete(self, user_id: int) -> None:
+        user = self._items.get(user_id)
+        if user is None:
+            raise ResourceNotFoundError(resource_id=user_id, resource_name="user")
+        del self._items[user_id]
+
+    async def deactivate(self, user_id: int) -> User:
+        """Test helper: marks the user as inactive."""
         user = self._items[user_id]
         updated = User(
             id=user.id,
