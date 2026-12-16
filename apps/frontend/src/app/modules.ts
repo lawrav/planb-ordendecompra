@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import type { AuthUser } from '../lib/auth/AuthContext'
-import { DocumentIcon, ListIcon, UsersIcon } from './icons'
+import { UsersIcon } from './icons'
+import { NewOrderIcon, OrdersHistoryIcon } from './module-icons'
 
 export interface AppModule {
   path: string
@@ -17,14 +18,14 @@ export const appModules: AppModule[] = [
     path: '/purchase-orders/nueva',
     title: 'Nueva orden de compra',
     description: 'Captura una orden de compra y emite el PDF oficial.',
-    icon: DocumentIcon,
+    icon: NewOrderIcon,
     requiredPermission: 'purchase_orders:create',
   },
   {
     path: '/purchase-orders',
     title: 'Órdenes de compra',
     description: 'Consulta el historial de órdenes y vuelve a descargar sus PDF.',
-    icon: ListIcon,
+    icon: OrdersHistoryIcon,
     requiredPermission: 'purchase_orders:list',
   },
   {

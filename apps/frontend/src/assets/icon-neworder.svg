@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" width="1200" height="1200">
+  <g fill="none" stroke="#cc0000" stroke-width="58" stroke-linecap="round" stroke-linejoin="round">
+    <!-- hoja del fondo -->
+    <path d="M265 240 H240 Q160 240 160 320 V1080 Q160 1180 260 1180 H560" />
+    <!-- hoja intermedia -->
+    <path d="M370 115 Q265 115 265 215 V975 Q265 1075 365 1075 H665" />
+    <!-- hoja frontal con esquina doblada -->
+    <path d="M465 0 H800 L1070 215 V845 Q1070 940 975 940 H465 Q370 940 370 845 V95 Q370 0 465 0 Z" />
+    <!-- renglones -->
+    <path d="M480 375 H745" />
+    <path d="M480 495 H965" />
+    <path d="M480 610 H965" />
+    <path d="M480 705 H965" />
+    <path d="M480 820 H745" />
+  </g>
+  <!-- sello -->
+  <circle cx="865" cy="820" r="68" fill="#cc0000" />
+  <!-- esquina doblada -->
+  <path d="M800 0 H1070 V215 Z" fill="#cc0000" />
+</svg>

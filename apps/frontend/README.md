@@ -31,14 +31,15 @@ src/
 
 ## Screens
 
-Every screen renders its own `AppBar` (`src/app/AppBar.tsx`): brand, title of
-the module and the actions of the screen (save, emit PDF…). The navigation
-lives in the panel that opens the **hamburger button**: a drop-down panel on
-the left with the accessible modules and, at its foot, the "Cerrar sesión"
-option. The capture screen follows the reference layout of the purchase
-order form: a two-column workspace (8/12 for the form blocks, 4/12 for the
-amounts, which stay visible while scrolling) and the official PDF preview in a
-native `<dialog>`.
+Every screen renders its own `AppBar` (`src/app/AppBar.tsx`): title of the
+module and the actions of the screen (save, emit PDF…). The navigation lives
+in the **fixed side panel** (`src/app/Sidebar.tsx`): a column on the left with
+the brand, the accessible modules and, at its foot, the "Cerrar sesión" option.
+On narrow screens the panel becomes a horizontally scrollable row of options.
+The capture screen follows the reference layout of the purchase order form: a
+two-column workspace (8/12 for the form blocks, 4/12 for the amounts, which
+stay visible while scrolling) and the official PDF preview in a native
+`<dialog>`.
 
 ## Design system
 

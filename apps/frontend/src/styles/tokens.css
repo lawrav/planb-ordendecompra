@@ -11,6 +11,8 @@
   /* ---- Color: brand ---- */
   --brand-red: #9e2420;
   --brand-gray: #737577;
+  /* Rojo de la iconografía de navegación (los PNG de módulos y su equivalente SVG). */
+  --icon-red: #cc0000;
 
   /* ---- Color: primary and secondary ---- */
   --primary: #333639;
@@ -92,6 +94,8 @@
   /* ---- Layout ---- */
   --max-width: 1280px;
   --gutter-size: 24px;
+  /* Ancho del panel lateral fijo de navegación. */
+  --sidebar-width: 16rem;
 
   /* ---- Controls ---- */
   /* Alto de los controles de formulario: etiqueta, control y ayuda. */

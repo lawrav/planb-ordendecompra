@@ -74,8 +74,13 @@ Reglas específicas del dominio:
   edición o eliminación de órdenes). Los crea y mantiene la app al arrancar.
 - Las cuentas de usuario guardan su **nombre completo** (`full_name`) aparte
   del `username` con el que inician sesión.
-- La navegación usa un **menú de hamburguesa** con panel lateral izquierdo;
-  la opción «Cerrar sesión» vive al pie del panel.
+- La navegación usa un **panel lateral izquierdo fijo** (visible en todas las
+  pantallas, sin botón de hamburguesa); la opción «Cerrar sesión» vive al pie
+  del panel.
+- Al iniciar sesión, cualquier usuario aterriza siempre en **Inicio**.
+- La iconografía de los módulos es propia y en **rojo**: «nueva orden de
+  compra» usa `icon-neworder.png`, «órdenes de compra» usa `icon-history.png`
+  y «usuarios» conserva el icono de personas de la aplicación, en rojo.
 - La distribución del PDF es **externa**: la app solo lo descarga.
 - El número de orden (`order_number`) **lo genera la aplicación** (consecutivo
   desde `0001`); el **IVA no se calcula** (los vehículos ya lo traen) y el

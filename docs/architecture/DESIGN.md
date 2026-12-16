@@ -226,7 +226,8 @@ Piezas compuestas que arman las pantallas a partir de los componentes anteriores
 
 | Bloque | Descripción |
 |---|---|
-| **Barra superior** (`AppBar`) | Marca, título del módulo con su subtítulo, selector de módulos, sesión del usuario y acciones de la pantalla (guardar, emitir PDF). Se mantiene fija al desplazar. |
+| **Panel lateral** (`Sidebar`) | Columna fija a la izquierda con la marca, las opciones de navegación accesibles y, al pie, la sesión del usuario y «Cerrar sesión». Permanece visible al desplazar; en pantallas estrechas se convierte en una fila de opciones desplazable. |
+| **Barra superior** (`AppBar`) | Título del módulo con su subtítulo y las acciones de la pantalla (guardar, emitir PDF). Se mantiene fija al desplazar. |
 | **Sección** (`Section`) | Tarjeta con encabezado (título, descripción y acciones a la derecha) y cuerpo. Es el bloque base de los formularios de dos columnas. |
 | **Ficha resumen** (`SummaryList`) | Datos que el sistema completa solos al elegir un registro de catálogo: RFC, contrato, régimen fiscal, teléfono. Etiqueta pequeña sobre valor en monoespaciada. |
 | **Área de texto** (`TextArea`) | Campo multilínea para descripciones largas, con la misma etiqueta, ayuda y error que el campo de texto. |

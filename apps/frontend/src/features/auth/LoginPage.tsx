@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { AlertIcon } from '../../app/icons'
 import { Button } from '../../components/Button'
 import { TextField } from '../../components/TextField'
@@ -8,9 +8,8 @@ import { useAuth } from '../../lib/auth/AuthContext'
 import styles from './LoginPage.module.css'
 
 export function LoginPage() {
-  const { login } = useAuth()
+  const { login, isAuthenticated } = useAuth()
   const navigate = useNavigate()
-  const location = useLocation()
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -23,14 +22,16 @@ export function LoginPage() {
     setIsSubmitting(true)
     try {
       await login(username, password)
-      const from = (location.state as { from?: Location })?.from
-      navigate(from ? `${from.pathname}${from.search}` : '/', { replace: true })
+      navigate('/', { replace: true })
     } catch {
       setError('Usuario o contraseña inválidos')
     } finally {
       setIsSubmitting(false)
     }
   }
+
+  /* Con la sesión activa la primera pantalla siempre es el inicio. */
+  if (isAuthenticated) return <Navigate to="/" replace />
 
   return (
     <main className={styles.page}>

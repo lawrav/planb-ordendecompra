@@ -127,7 +127,7 @@
   block-size: 2.5rem;
   border-radius: var(--radius-md);
   background: var(--surface-container);
-  color: var(--primary);
+  color: var(--icon-red);
 }
 
 .cardTitle {

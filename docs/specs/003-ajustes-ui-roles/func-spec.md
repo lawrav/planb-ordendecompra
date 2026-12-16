@@ -1,25 +1,28 @@
 ---
-version: 1.1.0
+version: 1.2.0
 updated: 2026-12-16
 ---
 
 # ajustes-ui-roles — Especificación funcional
 
-> **Estado: v1.1 — cerrado con el cliente.** Ajustes de visualización,
+> **Estado: v1.2 — cerrado con el cliente.** Ajustes de visualización,
 > organización de la información y modelo de permisos de la aplicación interna
 > de Plan b) Arrendadora. La v1.1 suma el **nombre completo** de las cuentas,
 > el **reinicio del registro** de órdenes de compra, los **datos definitivos de
 > las dos empresas que facturan** y el traslado del **ejecutivo** al bloque de
-> datos fiscales. No quedan puntos pendientes.
+> datos fiscales. La v1.2 convierte la navegación en un **panel lateral fijo**
+> (sin botón de hamburguesa), fija el **inicio como primera pantalla** de
+> toda sesión y define la **iconografía de los módulos**. No quedan puntos
+> pendientes.
 
 ## Descripción general
 
 Este ajuste reorganiza la aplicación en tres frentes: la **identidad visual**
-(favicon propio en la publicación de Railway), la **navegación** (menú de
-hamburguesa con panel lateral izquierdo) y el **modelo de acceso** (dos roles:
-`admin` y `ventas`). Además, la captura de la orden de compra se reordena en
-secciones más claras, el **número de orden lo genera la aplicación** de forma
-consecutiva y el **número de contrato lo asigna el administrador**.
+(favicon propio en la publicación de Railway), la **navegación** (panel lateral
+izquierdo fijo) y el **modelo de acceso** (dos roles: `admin` y `ventas`).
+Además, la captura de la orden de compra se reordena en secciones más claras,
+el **número de orden lo genera la aplicación** de forma consecutiva y el
+**número de contrato lo asigna el administrador**.
 
 Los textos visibles al usuario se escriben en español; el código, los nombres de
 funciones, los endpoints y los nombres de tabla y columna se escriben en
@@ -39,18 +42,38 @@ SPA desde FastAPI) el favicon se muestra sin configuración adicional.
 
 ### Navegación
 
-La barra superior se simplifica: conserva la **marca**, el **título de la
-pantalla** y las **acciones** de la pantalla, y sustituye los menús
-desplegables por un **botón de hamburguesa**. Al pulsarlo se abre un **panel
-desplegable del lado izquierdo** con:
+La navegación vive en un **panel lateral izquierdo fijo**, visible en todas las
+pantallas: no hay botón de hamburguesa ni panel desplegable. La barra superior
+conserva el **título de la pantalla**, su **subtítulo** y las **acciones** de la
+pantalla.
 
-1. las opciones de navegación accesibles para el usuario (Inicio, Nueva orden
+El panel lateral muestra:
+
+1. la **marca** de Plan b) Arrendadora, que enlaza al inicio;
+2. las opciones de navegación accesibles para el usuario (Inicio, Nueva orden
    de compra, Órdenes de compra, Usuarios), y
-2. al **pie del panel**, la opción **«Cerrar sesión»**.
+3. al **pie del panel**, la sesión del usuario y la opción **«Cerrar sesión»**.
 
-El panel se cierra al pulsar fuera de él, al pulsar `Escape` o al navegar a
-otra sección. El panel es accesible con teclado y expone su estado con
-`aria-expanded`.
+El panel es accesible con teclado, marca la opción activa y, en pantallas
+estrechas, se convierte en una fila de opciones desplazable.
+
+### Iconografía de los módulos
+
+Cada módulo lleva su propio icono, siempre en **rojo**:
+
+| Módulo | Icono |
+|---|---|
+| Nueva orden de compra | `icon-neworder.png` (documentos apilados con sello) |
+| Órdenes de compra | `icon-history.png` (pergamino con auto) |
+| Usuarios | el icono de personas de la aplicación, en rojo |
+
+La opción **Inicio** conserva su icono de casa en gris.
+
+### Primera pantalla de la sesión
+
+Al iniciar sesión, cualquier usuario aterriza siempre en **Inicio**; la
+aplicación no devuelve al usuario a la pantalla que intentaba visitar antes de
+autenticarse.
 
 ### Roles y permisos
 

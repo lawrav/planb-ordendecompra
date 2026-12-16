@@ -2,3 +2,20 @@
   flex: 1;
   min-block-size: 100svh;
 }
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  flex: 1;
+  min-block-size: 100svh;
+}
+
+.content {
+  min-inline-size: 0;
+}
+
+@media (max-width: 767px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

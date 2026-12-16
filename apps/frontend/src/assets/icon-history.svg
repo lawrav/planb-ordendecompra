@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" width="1200" height="1200">
+  <g fill="none" stroke="#cc0000" stroke-width="58" stroke-linecap="round" stroke-linejoin="round">
+    <!-- pergamino con rolledo superior izquierdo -->
+    <path d="M330 140 H830 Q920 140 920 230 V800 Q920 870 850 870 H360 Q290 870 290 800 V300 Q290 240 220 240 Q150 240 150 170 Q150 140 220 140 Z" />
+    <!-- rolledo inferior -->
+    <path d="M500 870 H1000 A70 70 0 0 1 1000 1010 H500 A70 70 0 0 1 500 870 Z" />
+    <!-- auto -->
+    <path d="M512 430 L545 355 Q556 330 585 330 H625 Q654 330 665 355 L698 430" />
+    <path d="M430 430 H780 Q792 430 792 445 V530 Q792 552 770 552 H440 Q418 552 418 530 V445 Q418 430 430 430 Z" />
+    <!-- renglones -->
+    <path d="M470 665 H830" />
+    <path d="M545 785 H755" />
+  </g>
+  <!-- ruedas -->
+  <circle cx="495" cy="545" r="48" fill="#cc0000" />
+  <circle cx="715" cy="545" r="48" fill="#cc0000" />
+</svg>

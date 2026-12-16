@@ -1,0 +1,161 @@
+.sidebar {
+  position: sticky;
+  inset-block-start: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-md);
+  block-size: 100svh;
+  padding: var(--gutter-md) var(--gutter-sm);
+  border-inline-end: 1px solid var(--outline-variant);
+  background: var(--surface-container-lowest);
+  overflow-y: auto;
+}
+
+.header {
+  padding-inline: var(--gutter-sm);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+}
+
+.brand:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.logo {
+  display: block;
+  inline-size: auto;
+  block-size: 2rem;
+  object-fit: contain;
+}
+
+.nav {
+  flex: 1;
+  min-block-size: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+  padding: 0.625rem 0.75rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--motion-state) var(--motion-ease);
+}
+
+.item:hover {
+  background: var(--surface-container-low);
+}
+
+.item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.itemActive {
+  background: var(--surface-container);
+  font-weight: 600;
+}
+
+/* Los módulos usan la iconografía propia en rojo; el resto va en gris. */
+.icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  flex-shrink: 0;
+  color: var(--icon-red);
+}
+
+.iconMuted {
+  color: var(--on-surface-variant);
+}
+
+.footer {
+  padding-block-start: var(--gutter-md);
+  border-block-start: 1px solid var(--outline-variant);
+}
+
+.user {
+  padding: 0 0.75rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--on-surface-variant);
+}
+
+/*
+ * En pantallas estrechas el panel se convierte en una fila de opciones
+ * desplazable, en lugar de un menú desplegable.
+ */
+@media (max-width: 767px) {
+  .sidebar {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--gutter-sm);
+    block-size: auto;
+    padding: var(--gutter-sm) var(--gutter-md);
+    border-inline-end: none;
+    border-block-end: 1px solid var(--outline-variant);
+    overflow: visible;
+  }
+
+  .header {
+    padding-inline: 0;
+  }
+
+  .logo {
+    block-size: 1.5rem;
+  }
+
+  .nav {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .list {
+    flex-direction: row;
+    gap: var(--gutter-sm);
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .item {
+    inline-size: auto;
+    white-space: nowrap;
+  }
+
+  .footer {
+    flex-shrink: 0;
+    padding-block-start: 0;
+    border-block-start: none;
+  }
+
+  .user {
+    display: none;
+  }
+}

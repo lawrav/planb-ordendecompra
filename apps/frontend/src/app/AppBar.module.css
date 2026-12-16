@@ -17,64 +17,6 @@
   padding-inline: var(--gutter-lg);
 }
 
-.left {
-  display: flex;
-  align-items: center;
-  gap: var(--gutter-md);
-  min-inline-size: 0;
-}
-
-.menuButton {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
-  flex-shrink: 0;
-  padding: 0;
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-sm);
-  background: var(--surface-container-low);
-  color: var(--on-surface-variant);
-  cursor: pointer;
-  transition: background var(--motion-state) var(--motion-ease),
-    color var(--motion-state) var(--motion-ease);
-}
-
-.menuButton:hover {
-  background: var(--surface-container);
-  color: var(--on-surface);
-}
-
-.menuButton:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  border-radius: var(--radius-sm);
-}
-
-.brand:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.logo {
-  display: block;
-  inline-size: auto;
-  block-size: 2rem;
-  object-fit: contain;
-}
-
-.divider {
-  inline-size: 1px;
-  block-size: 1.5rem;
-  flex-shrink: 0;
-  background: var(--outline-variant);
-}
-
 .titleBlock {
   display: grid;
   grid-template-columns: minmax(0, auto);
@@ -114,135 +56,6 @@
   gap: var(--gutter-sm);
 }
 
-/* ---- Panel lateral del menú ---- */
-
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  background: rgba(25, 28, 30, 0.44);
-  animation: fade var(--motion-surface) var(--motion-ease);
-}
-
-.drawer {
-  display: flex;
-  flex-direction: column;
-  inline-size: min(18rem, 82vw);
-  block-size: 100%;
-  background: var(--surface-container-lowest);
-  border-inline-end: 1px solid var(--outline-variant);
-  box-shadow: var(--shadow-overlay);
-  animation: slide var(--motion-surface) var(--motion-ease);
-}
-
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slide {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-.drawerHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gutter-sm);
-  min-block-size: var(--bar-height);
-  padding-inline: var(--gutter-lg);
-  border-block-end: 1px solid var(--outline-variant);
-}
-
-.drawerLogo {
-  display: block;
-  inline-size: auto;
-  block-size: 1.75rem;
-  object-fit: contain;
-}
-
-.drawerClose {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 2rem;
-  block-size: 2rem;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--on-surface-variant);
-  cursor: pointer;
-}
-
-.drawerClose:hover {
-  background: var(--surface-container-low);
-  color: var(--on-surface);
-}
-
-.drawerClose:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.drawerList {
-  flex: 1;
-  margin: 0;
-  padding: var(--gutter-md) var(--gutter-sm);
-  list-style: none;
-  overflow-y: auto;
-}
-
-.drawerItem {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  inline-size: 100%;
-  padding: 0.625rem 0.75rem;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--on-surface);
-  font: inherit;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  text-align: start;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.drawerItem:hover,
-.drawerItem:focus-visible {
-  background: var(--surface-container-low);
-  outline: none;
-}
-
-.drawerItemActive {
-  background: var(--surface-container);
-  font-weight: 600;
-}
-
-.drawerFooter {
-  padding: var(--gutter-md) var(--gutter-sm);
-  border-block-start: 1px solid var(--outline-variant);
-}
-
-.drawerUser {
-  padding: 0 0.75rem 0.5rem;
-  font-size: 0.75rem;
-  line-height: 1rem;
-  color: var(--on-surface-variant);
-}
-
 @media (max-width: 860px) {
   .subtitle {
     display: none;
@@ -253,14 +66,6 @@
   .inner {
     padding-inline: var(--gutter-md);
     gap: var(--gutter-sm);
-  }
-
-  .divider {
-    display: none;
-  }
-
-  .logo {
-    block-size: 1.5rem;
   }
 
   /* En móvil las acciones se muestran solo con su icono; el texto queda
@@ -278,12 +83,5 @@
   .actions button,
   .actions a {
     padding-inline: 0.75rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .overlay,
-  .drawer {
-    animation: none;
   }
 }
