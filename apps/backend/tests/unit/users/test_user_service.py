@@ -57,6 +57,36 @@ async def test_create_user_assigns_existing_roles() -> None:
     assert user.permissions == ["users:read"]
 
 
+async def test_create_user_stores_the_full_name() -> None:
+    service = _service()
+
+    user = await service.create(
+        UserCreate(
+            username="jdoe",
+            email=None,
+            password="s3cr3t12",
+            full_name="Juan Doe",
+            roles=[],
+        )
+    )
+
+    assert user.full_name == "Juan Doe"
+
+
+async def test_update_user_changes_the_full_name() -> None:
+    service = _service()
+    user = await service.create(
+        UserCreate(username="jdoe", email=None, password="s3cr3t12", roles=[])
+    )
+    assert user.id is not None
+
+    updated = await service.update(
+        user.id, UserUpdate(full_name="Juan Doe"), is_admin=True
+    )
+
+    assert updated.full_name == "Juan Doe"
+
+
 async def test_update_self_requires_current_password() -> None:
     service = _service()
     user = await service.create(

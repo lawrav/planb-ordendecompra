@@ -30,7 +30,55 @@ Los roles se crean y se mantienen al arrancar la aplicación: si la base de
 datos tiene otros roles, sus cuentas pasan al rol `ventas` y los roles
 sobrantes se eliminan.
 
+## Empresas que facturan
+
+El catálogo de empresas que factura tiene dos registros y los datos
+definitivos:
+
+| id | Razón social | RFC | Domicilio fiscal | Correo |
+|---|---|---|---|---|
+| 1 | Plan B Administracion de Activos SA de CV | PBA050830IKA | AV. MOCTEZUMA # 3515 · INTERIOR LOCAL E 1,2,7 Y 8 · COLONIA CIUDAD DEL SOL · 45050 · ZAPOPAN · JALISCO · México | facturas@planbarrendadora.com |
+| 2 | Plan Multiasistencia SA de CV | PMV170428N74 | AV MOCTEZUMA #3515 · INTERIOR LOCAL G9 · COLONIA CIUDAD DEL SOL · 45050 · ZAPOPAN · JALISCO · México | facturas@planmultiasistencia.com |
+
 ## Usuarios
+
+- [x] POST /api/users — crea una cuenta
+```yaml
+# POST /api/users
+security:
+  type: jwt
+  role: user (o rol admin)
+request:
+  username: jdoe                       # str, required, 3-30 caracteres
+  fullName: Juan Doe                   # str, optional, máx: 150, nombre completo de la persona
+  email: jdoe@example.com              # str, optional, formato email
+  password: s3cr3t12                   # str, required, 8-72 caracteres
+  roles: ["ventas"]                    # list[str], optional, un solo rol: admin o ventas
+response:
+  id: 1
+  username: jdoe
+  fullName: Juan Doe
+  email: jdoe@example.com
+  roles: ["ventas"]
+  isActive: true
+  createdAt: "2026-12-16T18:00:00Z"
+```
+
+- [x] PUT /api/users/{user_id} — edita una cuenta
+```yaml
+# PUT /api/users/{user_id}
+security:
+  type: jwt
+  role: user (o rol admin)
+request:
+  fullName: Juan Doe                   # str, optional, máx: 150; vacío lo borra
+  email: jdoe@example.com              # str, optional
+  password: s3cr3t12                   # str, optional
+  currentPassword: s3cr3t12            # str, optional, requerido si cambia la contraseña
+  roles: ["admin"]                     # list[str], optional, solo el admin lo asigna
+response:
+  # la misma estructura de POST /api/users
+```
 
 - [x] DELETE /api/users/{user_id} — elimina la cuenta de un usuario
 ```yaml

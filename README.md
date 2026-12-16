@@ -53,7 +53,7 @@ funcionalidad propia de PlanB es el módulo de órdenes de compra.
 - **Captura de la orden de compra** (implementado): el **número de orden lo
   genera la aplicación** (consecutivo, desde `0001`), el **número de contrato
   lo asigna el administrador**, el cliente final se captura con su nombre, su
-  RFC y su tipo de persona (PM o PFAE), un solo equipo por orden con su link
+  RFC y su tipo de persona (PM o PF), un solo equipo por orden con su link
   web de imagen, precios, descuento y total (el subtotal menos el descuento;
   los vehículos ya traen el IVA).
 - **Emisión del PDF** (implementado): formato oficial con plantilla configurable

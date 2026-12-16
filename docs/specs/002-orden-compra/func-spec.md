@@ -143,7 +143,7 @@ espaciado del PDF de referencia
 | Banda superior | "Contrato:" (el número de contrato de la orden), "No. Orden:" (el número que asigna la aplicación) y "Fecha:" (la fecha de emisión) |
 | Bloque izquierdo | "Proveedor:" con empresa, RFC, dirección, asesor y correo |
 | Bloque derecho | "Facturar a:" con empresa, RFC, dirección y régimen fiscal |
-| Banda del cliente final | "Usuario Final:" con el prefijo (PM)/(PFAE) y el nombre, y "RFC:" del cliente |
+| Banda del cliente final | "Usuario Final:" con el prefijo (PM)/(PF) y el nombre, y "RFC:" del cliente |
 | Ficha del equipo | Título "Detalles del Equipo:" y tabla de marca, modelo, año, color, versión, no. de serie y equipo, con la imagen del producto a la derecha |
 | Importes | Cantidad, precio unitario y total de la partida; subtotal, descuento y total; a la derecha, fecha de pago, método de pago, uso de CFDI y forma de pago |
 | Notas | "Importante:" con los dos textos fijos de confirmación e instrucción |
@@ -215,9 +215,9 @@ Los ejemplos de la columna "PDF de referencia" son los valores del documento
 
 | Campo | PDF de referencia | Reglas |
 |---|---|---|
-| Usuario final | (PFAE) VICTOR MANUEL GUERRERO GONZALEZ | **Se captura en el formulario** con su nombre y su RFC; el prefijo (PM)/(PFAE) se imprime antes del nombre |
+| Usuario final | (PF) VICTOR MANUEL GUERRERO GONZALEZ | **Se captura en el formulario** con su nombre y su RFC; el prefijo (PM)/(PF) se imprime antes del nombre |
 | RFC | GUGV720701FB8 | **Es el identificador único del cliente**; no puede repetirse. El cliente se registra o se actualiza por su RFC |
-| Tipo de persona | PFAE (persona física con actividades empresariales) | PM (persona moral) / PFAE; se marca con una casilla y se imprime como prefijo junto al nombre |
+| Tipo de persona | PF (persona física) | PM (persona moral) / PF; se marca con una casilla y se imprime como prefijo junto al nombre |
 
 ### Ficha del equipo (un solo equipo por orden)
 
@@ -269,7 +269,7 @@ de datos**; la app solo los consulta.
 | Catálogo | Valores de arranque | Notas |
 |---|---|---|
 | Proveedores | MABER MOTORS SAPI DE CV · RFC MMO1808067L7 | Se dan de alta los que PlanB use |
-| Clientes finales (ID = RFC) | VICTOR MANUEL GUERRERO GONZALEZ · RFC GUGV720701FB8 · PFAE | El cliente se registra o se actualiza por su RFC al capturar la orden |
+| Clientes finales (ID = RFC) | VICTOR MANUEL GUERRERO GONZALEZ · RFC GUGV720701FB8 · PF | El cliente se registra o se actualiza por su RFC al capturar la orden |
 | Datos fiscales de empresas | Plan B Administración de Activos S.A. de C.V. · RFC PMV170428N74 · régimen fiscal | Campos: razón social, RFC, régimen fiscal, domicilio fiscal, correo |
 | Asesores | Jossymar López Cakoulides · J.lopez2@jlr.maberqro.com | Asesor del proveedor |
 | Ejecutivos | Alejandra Cerda | Personal de la empresa que participa en la orden |
@@ -327,7 +327,7 @@ de datos**; la app solo los consulta.
 - [ ] El solicitante elige el proveedor, el asesor, el ejecutivo y la empresa
       a la que se factura desde sus catálogos.
 - [ ] El solicitante captura el **nombre, el RFC y el tipo de persona** del
-      cliente final (PM o PFAE).
+      cliente final (PM o PF).
 - [ ] El sistema completa automáticamente los datos que pertenecen al
       proveedor, al asesor y a la empresa que factura.
 - [ ] **El número de orden lo asigna la aplicación** al guardar: consecutivo,
@@ -406,7 +406,7 @@ de datos**; la app solo los consulta.
 | 10 | La banda superior imprime como "Contrato:" el **número de contrato de la orden**, que asigna el administrador |
 | 11 | La columna "Aprobado por:" se deja **en blanco** para completarla a mano, igual que el espacio de firma |
 | 12 | El pie del documento lleva **solo el filete rojo y la dirección**: se eliminan la marca de impresión y el correo |
-| 13 | El **cliente final se captura en el formulario** (nombre, RFC y tipo de persona PM/PFAE) y se registra o actualiza por su RFC |
+| 13 | El **cliente final se captura en el formulario** (nombre, RFC y tipo de persona PM/PF) y se registra o actualiza por su RFC |
 | 14 | El **estatus lo mueve el administrador** desde la edición de la orden; el resto de los roles no edita ni elimina órdenes |
 
 ## Fuera de alcance de la versión 1

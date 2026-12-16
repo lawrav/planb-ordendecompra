@@ -12,6 +12,7 @@ USERNAME_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{2,29}$"
 PASSWORD_MIN_LENGTH = 8
 # bcrypt only uses the first 72 bytes of the password.
 PASSWORD_MAX_LENGTH = 72
+FULL_NAME_MAX_LENGTH = 150
 
 
 def _validate_password_characters(value: str) -> str:
@@ -58,6 +59,7 @@ class UserCreateRequest(CoreModel):
     username: str = Field(pattern=USERNAME_PATTERN)
     email: EmailStr | None = None
     password: Password
+    full_name: str | None = Field(default=None, max_length=FULL_NAME_MAX_LENGTH)
     roles: list[str] = Field(default_factory=list)
 
     def to_domain(self) -> UserCreate:
@@ -65,6 +67,7 @@ class UserCreateRequest(CoreModel):
             username=self.username,
             email=self.email,
             password=self.password,
+            full_name=self.full_name.strip() if self.full_name else None,
             roles=self.roles,
         )
 
@@ -75,13 +78,18 @@ class UserUpdateRequest(CoreModel):
     email: EmailStr | None = None
     password: Password | None = None
     current_password: str | None = None
+    full_name: str | None = Field(default=None, max_length=FULL_NAME_MAX_LENGTH)
     roles: list[str] | None = None
 
     def to_domain(self) -> UserUpdate:
+        # An empty full name clears it; when it is not sent the name is kept.
         return UserUpdate(
             email=self.email,
             password=self.password,
             current_password=self.current_password,
+            full_name=(
+                self.full_name.strip() if self.full_name is not None else None
+            ),
             roles=self.roles,
         )
 
@@ -89,6 +97,7 @@ class UserUpdateRequest(CoreModel):
 class UserResponse(CoreModel):
     id: int
     username: str
+    full_name: str | None
     email: str | None
     roles: list[str]
     is_active: bool
@@ -100,6 +109,7 @@ class UserResponse(CoreModel):
         return cls(
             id=user.id,
             username=user.username,
+            full_name=user.full_name,
             email=user.email,
             roles=user.role_names,
             is_active=user.is_active,

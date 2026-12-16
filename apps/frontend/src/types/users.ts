@@ -1,6 +1,7 @@
 export interface User {
   id: number
   username: string
+  fullName: string | null
   email: string | null
   roles: string[]
   isActive: boolean
@@ -16,12 +17,14 @@ export interface UserPage {
 
 export interface UserCreateInput {
   username: string
+  fullName?: string
   email?: string
   password: string
   roles: string[]
 }
 
 export interface UserUpdateInput {
+  fullName?: string
   email?: string
   password?: string
   currentPassword?: string

@@ -35,7 +35,7 @@ def _payload(**overrides: object) -> dict[str, object]:
         "contractNumber": "26009",
         "endUserName": "VICTOR MANUEL GUERRERO GONZALEZ",
         "endUserTaxId": "GUGV720701FB8",
-        "endUserPersonType": "PFAE",
+        "endUserPersonType": "PF",
         "supplierId": 1,
         "billingEntityId": 1,
         "assetTypeId": 1,
@@ -54,7 +54,7 @@ def test_create_request_accepts_valid_data() -> None:
     assert request.issued_on == date(2026, 9, 11)
     assert request.contract_number == "26009"
     assert request.end_user_name == "VICTOR MANUEL GUERRERO GONZALEZ"
-    assert request.end_user_person_type.value == "PFAE"
+    assert request.end_user_person_type.value == "PF"
     assert request.item.unit_price == Decimal("5300000.00")
 
 

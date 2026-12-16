@@ -59,14 +59,6 @@ def upgrade() -> None:
         ondelete="SET NULL",
     )
 
-    # The person type now distinguishes PM from PFAE.
-    op.alter_column(
-        "end_users",
-        "person_type",
-        existing_type=sa.String(length=2),
-        type_=sa.String(length=4),
-    )
-
     _seed_asset_types()
 
 
@@ -106,16 +98,6 @@ def downgrade() -> None:
         "requested_by_user_id",
         existing_type=sa.Integer(),
         nullable=False,
-    )
-
-    op.execute(
-        sa.text("UPDATE end_users SET person_type = 'PF' WHERE person_type = 'PFAE'")
-    )
-    op.alter_column(
-        "end_users",
-        "person_type",
-        existing_type=sa.String(length=4),
-        type_=sa.String(length=2),
     )
 
     op.execute(

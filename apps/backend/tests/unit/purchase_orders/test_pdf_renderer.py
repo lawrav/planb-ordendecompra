@@ -190,4 +190,4 @@ def test_document_follows_the_layout_of_the_reference() -> None:
     assert "Impreso:" not in text
     assert "$5,300,000.00" in text
     assert "26009" in text
-    assert "(PFAE)" in text
+    assert "(PF)" in text

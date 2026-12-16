@@ -138,9 +138,7 @@ export function PurchaseOrderDetailPage() {
     {
       label: 'Tipo de persona',
       value:
-        order.endUser.personType === 'PM'
-          ? 'PM — Persona moral'
-          : 'PFAE — Persona física con actividades empresariales',
+        order.endUser.personType === 'PM' ? 'PM — Persona moral' : 'PF — Persona física',
     },
   ]
 

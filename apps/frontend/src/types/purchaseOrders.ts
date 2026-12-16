@@ -1,4 +1,4 @@
-export type PersonType = 'PM' | 'PFAE'
+export type PersonType = 'PM' | 'PF'
 
 export type PurchaseOrderStatus = 'draft' | 'sent' | 'authorized' | 'cancelled'
 

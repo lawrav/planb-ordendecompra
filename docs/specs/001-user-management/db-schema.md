@@ -6,6 +6,7 @@
 Table users {
   id             integer       [pk, increment]
   username       varchar(30)   [not null, unique]
+  full_name      varchar(150)  [note: 'nombre completo de la persona, opcional']
   email          varchar(255)  [unique, note: 'optional']
   password_hash  varchar(255)  [not null, note: 'bcrypt hash']
   is_active      boolean       [not null, default: true]

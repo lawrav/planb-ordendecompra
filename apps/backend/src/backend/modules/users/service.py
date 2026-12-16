@@ -30,6 +30,7 @@ class UserService:
             username=command.username,
             email=command.email,
             password_hash=hash_password(command.password),
+            full_name=command.full_name,
             roles=roles,
         )
         log.info("user.created", user_id=user.id, username=user.username)
@@ -55,7 +56,11 @@ class UserService:
         )
 
         user = await self._repository.update(
-            user_id, email=command.email, password_hash=password_hash, roles=roles
+            user_id,
+            email=command.email,
+            password_hash=password_hash,
+            full_name=command.full_name,
+            roles=roles,
         )
         log.info("user.updated", user_id=user.id)
         return user

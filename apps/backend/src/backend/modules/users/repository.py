@@ -90,10 +90,15 @@ class UserRepository:
         email: str | None,
         password_hash: str,
         roles: list[RoleORM],
+        full_name: str | None = None,
     ) -> User:
         log.debug("user.repository.create", username=username)
         orm = UserORM(
-            username=username, email=email, password_hash=password_hash, roles=roles
+            username=username,
+            full_name=full_name,
+            email=email,
+            password_hash=password_hash,
+            roles=roles,
         )
         self._session.add(orm)
         await self._session.commit()
@@ -107,6 +112,7 @@ class UserRepository:
         email: str | None = None,
         password_hash: str | None = None,
         roles: list[RoleORM] | None = None,
+        full_name: str | None = None,
     ) -> User:
         log.debug("user.repository.update", user_id=user_id)
         orm = await self._session.get(UserORM, user_id)
@@ -116,6 +122,8 @@ class UserRepository:
             orm.email = email
         if password_hash is not None:
             orm.password_hash = password_hash
+        if full_name is not None:
+            orm.full_name = full_name or None
         if roles is not None:
             orm.roles = roles
         self._session.add(orm)
@@ -137,6 +145,7 @@ class UserRepository:
         return User(
             id=orm.id,
             username=orm.username,
+            full_name=orm.full_name,
             email=orm.email,
             password_hash=orm.password_hash,
             is_active=orm.is_active,

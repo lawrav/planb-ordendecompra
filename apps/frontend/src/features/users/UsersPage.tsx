@@ -10,6 +10,8 @@ import { RolePicker } from './RolePicker'
 import styles from './UsersPage.module.css'
 import {
   EMAIL_MAX_LENGTH,
+  FULL_NAME_HINT,
+  FULL_NAME_MAX_LENGTH,
   PASSWORD_HINT,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -87,6 +89,7 @@ export function UsersPage() {
     try {
       await createUser({
         username: String(form.get('username') ?? ''),
+        fullName: String(form.get('fullName') ?? '').trim() || undefined,
         email: String(form.get('email') ?? '') || undefined,
         password: String(form.get('password') ?? ''),
         roles: form.getAll('roles').map(String),
@@ -107,6 +110,7 @@ export function UsersPage() {
     const password = String(form.get('password') ?? '')
     try {
       await updateUser(editingUser.id, {
+        fullName: String(form.get('fullName') ?? '').trim(),
         email: email || undefined,
         password: password || undefined,
         roles: isAdmin ? form.getAll('roles').map(String) : undefined,
@@ -197,7 +201,12 @@ export function UsersPage() {
                 <tbody>
                   {data.items.map((user) => (
                     <tr key={user.id}>
-                      <td className={styles.username}>{user.username}</td>
+                      <td className={styles.username}>
+                        {user.username}
+                        {user.fullName && (
+                          <span className={styles.fullName}>{user.fullName}</span>
+                        )}
+                      </td>
                       <td className={user.email ? undefined : styles.muted}>{user.email ?? '—'}</td>
                       <td>
                         {user.roles.length === 0 ? (
@@ -315,6 +324,7 @@ export function UsersPage() {
             showPassword
             passwordRequired={false}
             defaultEmail={editingUser?.email ?? ''}
+            defaultFullName={editingUser?.fullName ?? ''}
             availableRoles={availableRoles}
             selectedRoles={editingUser?.roles ?? []}
           />
@@ -376,6 +386,7 @@ interface UserFormFieldsProps {
   showRoles?: boolean
   passwordRequired?: boolean
   defaultEmail?: string
+  defaultFullName?: string
   availableRoles?: Role[]
   selectedRoles?: string[]
 }
@@ -386,13 +397,16 @@ function UserFormFields({
   showRoles = false,
   passwordRequired = true,
   defaultEmail = '',
+  defaultFullName = '',
   availableRoles = [],
   selectedRoles = [],
 }: UserFormFieldsProps) {
   const usernameId = useId()
+  const fullNameId = useId()
   const emailId = useId()
   const passwordId = useId()
   const usernameHintId = useId()
+  const fullNameHintId = useId()
   const emailHintId = useId()
   const passwordHintId = useId()
 
@@ -423,6 +437,23 @@ function UserFormFields({
           </p>
         </div>
       )}
+      <div className={styles.field}>
+        <label htmlFor={fullNameId} className={styles.label}>
+          Nombre completo
+        </label>
+        <input
+          id={fullNameId}
+          name="fullName"
+          type="text"
+          autoComplete="name"
+          maxLength={FULL_NAME_MAX_LENGTH}
+          defaultValue={defaultFullName}
+          aria-describedby={fullNameHintId}
+        />
+        <p id={fullNameHintId} className={styles.hint}>
+          {FULL_NAME_HINT}
+        </p>
+      </div>
       <div className={styles.field}>
         <label htmlFor={emailId} className={styles.label}>
           Correo

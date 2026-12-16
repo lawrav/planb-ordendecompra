@@ -51,12 +51,19 @@ class FakeUserRepository:
         )
 
     async def create(
-        self, *, username: str, email: str | None, password_hash: str, roles: list[Role]
+        self,
+        *,
+        username: str,
+        email: str | None,
+        password_hash: str,
+        roles: list[Role],
+        full_name: str | None = None,
     ) -> User:
         now = datetime.now(UTC)
         user = User(
             id=self._next_id,
             username=username,
+            full_name=full_name,
             email=email,
             password_hash=password_hash,
             is_active=True,
@@ -75,11 +82,13 @@ class FakeUserRepository:
         email: str | None = None,
         password_hash: str | None = None,
         roles: list[Role] | None = None,
+        full_name: str | None = None,
     ) -> User:
         user = self._items[user_id]
         updated = User(
             id=user.id,
             username=user.username,
+            full_name=full_name if full_name is not None else user.full_name,
             email=email if email is not None else user.email,
             password_hash=password_hash if password_hash is not None else user.password_hash,
             is_active=user.is_active,
@@ -102,6 +111,7 @@ class FakeUserRepository:
         updated = User(
             id=user.id,
             username=user.username,
+            full_name=user.full_name,
             email=user.email,
             password_hash=user.password_hash,
             is_active=False,

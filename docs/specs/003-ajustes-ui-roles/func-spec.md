@@ -1,13 +1,16 @@
 ---
-version: 1.0.0
+version: 1.1.0
 updated: 2026-12-16
 ---
 
 # ajustes-ui-roles — Especificación funcional
 
-> **Estado: v1.0 — cerrado con el cliente.** Ajustes de visualización,
+> **Estado: v1.1 — cerrado con el cliente.** Ajustes de visualización,
 > organización de la información y modelo de permisos de la aplicación interna
-> de Plan b) Arrendadora. No quedan puntos pendientes.
+> de Plan b) Arrendadora. La v1.1 suma el **nombre completo** de las cuentas,
+> el **reinicio del registro** de órdenes de compra, los **datos definitivos de
+> las dos empresas que facturan** y el traslado del **ejecutivo** al bloque de
+> datos fiscales. No quedan puntos pendientes.
 
 ## Descripción general
 
@@ -77,6 +80,9 @@ En la sección de **Usuarios** (solo `admin`):
 - el **alta** exige usuario, correo, contraseña y **un rol** (`admin` o
   `ventas`); el rol es de elección única porque las capacidades se acumulan en
   el rol `admin`;
+- cada cuenta guarda además su **nombre completo**, aparte del *usuario* con el
+  que inicia sesión. El nombre se captura y se edita en el mismo formulario y
+  se muestra bajo el usuario en la tabla;
 - el **borrado** es real: el registro del usuario se elimina de la base de datos
   (botón con icono de papelera y confirmación). Las órdenes que el usuario
   haya capturado **no se borran**: conservan el nombre de quien las capturó.
@@ -86,6 +92,8 @@ En la sección de **Usuarios** (solo `admin`):
 - El **número de orden lo genera la aplicación**: es consecutivo y empieza en
   `0001` (`0001`, `0002`, `0003`…). El usuario ya no lo captura; el campo se
   muestra en solo lectura y se completa al guardar la orden.
+- El **registro de órdenes de compra empieza de nuevo**: las órdenes del
+  registro anterior se eliminan y el folio consecutivo se reinicia en `0001`.
 - El **número de contrato** es un dato de la orden y **lo asigna el
   administrador**. En la captura, el rol `ventas` lo ve en solo lectura
   (vacío); el rol `admin` lo captura.
@@ -108,24 +116,38 @@ El formulario se divide en secciones con una responsabilidad cada una:
 2. **Proveedor** — búsqueda del proveedor por razón social o RFC. Del
    proveedor se muestran **solo su RFC y su dirección**: el contrato y el
    teléfono del proveedor **no se muestran**. Se elige el **asesor** del
-   proveedor y el **ejecutivo** de la empresa.
+   proveedor.
 3. **Usuario final** — se capturan el **nombre**, el **RFC** y el **tipo de
-   persona** mediante un campo de marca: **PM** (persona moral) o **PFAE**
-   (persona física con actividades empresariales). El cliente final se
+   persona** mediante un campo de marca: **PM** (persona moral) o **PF**
+   (persona física). El cliente final se
    registra o actualiza por su RFC.
 4. **Datos fiscales** — recuadro independiente. Al seleccionar **la empresa a
    la que se factura** se muestra, en este orden, su **RFC**, el **régimen
    fiscal** y el **domicilio fiscal con el correo**. Los campos de **método de
    pago**, **forma de pago** y **uso de CFDI** se conservan exactamente igual.
+   El **ejecutivo de la empresa** se elige aquí, **debajo de «forma de pago»**,
+   porque es el dato que firma por la empresa que factura.
 5. **Ficha del equipo** — se conserva igual, con un solo cambio: la palabra
    **«Unidad»** pasa a **«Modelo»**. El **tipo de activo** ofrece además las
    opciones **«maquinaria»** y **«equipo»** (junto con «Auto»).
 6. **Importes y cálculo** (panel lateral) — se conserva exactamente igual.
 
+### Empresas que facturan
+
+El catálogo de empresas que factura tiene los datos definitivos de las dos
+sociedades:
+
+| Razón social | RFC | Domicilio fiscal | Correo |
+|---|---|---|---|
+| Plan B Administracion de Activos SA de CV | PBA050830IKA | AV. MOCTEZUMA # 3515, INTERIOR LOCAL E 1,2,7 Y 8, COLONIA CIUDAD DEL SOL, ZAPOPAN, JALISCO | facturas@planbarrendadora.com |
+| Plan Multiasistencia SA de CV | PMV170428N74 | AV MOCTEZUMA #3515, INTERIOR LOCAL G9, COLONIA CIUDAD DEL SOL, ZAPOPAN, JALISCO | facturas@planmultiasistencia.com |
+
 ## Reglas de negocio
 
 - El número de orden es único y correlativo; la aplicación lo genera al
   guardar la orden.
+- El registro de órdenes de compra empieza de nuevo: el folio consecutivo se
+  reinicia en `0001`.
 - El total sigue siendo el **subtotal menos el descuento**; el IVA no se
   calcula (los vehículos ya lo traen).
 - El año modelo admite como máximo **diez años hacia atrás**.
@@ -133,9 +155,11 @@ El formulario se divide en secciones con una responsabilidad cada una:
   obligatorios.
 - El PDF oficial se arma con los datos de la orden: el bloque «Contrato:»
   usa el **número de contrato de la orden** y la banda del cliente final
-  muestra `(PM)` o `(PFAE)` con su nombre y su RFC.
+  muestra `(PM)` o `(PF)` con su nombre y su RFC.
 - El **historial de órdenes** lo consultan `admin` y `ventas`; el rol `admin`
   tiene además las acciones de editar y eliminar.
+- La cuenta de usuario guarda su **nombre completo** además del *usuario* con
+  el que inicia sesión.
 
 ## Fuera de alcance
 

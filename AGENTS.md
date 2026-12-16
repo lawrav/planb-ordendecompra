@@ -39,7 +39,7 @@ Reglas específicas del dominio:
   - partida / línea de la orden → `purchase_order_item`
   - cliente final / usuario final → `end_user` (su identificador es su RFC,
     campo `tax_id`; se captura en el formulario con su nombre, su RFC y su
-    tipo de persona: `PM` o `PFAE`)
+    tipo de persona: `PM` o `PF`)
   - proveedor → `supplier`
   - empresa que factura ("Facturar a") → `billing_entity` (razón social →
     `legal_name`; régimen fiscal → `tax_regime`; domicilio fiscal →
@@ -72,6 +72,8 @@ Reglas específicas del dominio:
 - La aplicación tiene **dos roles**: `admin` (todos los permisos) y `ventas`
   (capturar órdenes y consultar el historial; sin acceso a usuarios ni a la
   edición o eliminación de órdenes). Los crea y mantiene la app al arrancar.
+- Las cuentas de usuario guardan su **nombre completo** (`full_name`) aparte
+  del `username` con el que inician sesión.
 - La navegación usa un **menú de hamburguesa** con panel lateral izquierdo;
   la opción «Cerrar sesión» vive al pie del panel.
 - La distribución del PDF es **externa**: la app solo lo descarga.

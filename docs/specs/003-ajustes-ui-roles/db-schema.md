@@ -23,21 +23,39 @@ Table purchase_order_number_seq {
 
 ## Cambios en tablas existentes
 
+- `users`:
+  - **nueva columna** `full_name varchar(150)`: el nombre completo de la
+    persona, aparte del `username` con el que inicia sesión;
+  - la columna `id` se referencia desde
+    `purchase_orders.requested_by_user_id` para registrar quién capturó la
+    orden. La referencia es **opcional** (`ON DELETE SET NULL`): al borrar a un
+    usuario sus órdenes se conservan con el nombre de quien las capturó.
 - `purchase_orders`:
   - **nueva columna** `contract_number varchar(50)`: el número de contrato de
     la orden, que asigna el administrador;
-  - `requested_by_user_id` pasa a **opcional** con `ON DELETE SET NULL`: al
-    borrar a un usuario sus órdenes se conservan con el nombre de quien las
-    capturó;
+  - `requested_by_user_id` pasa a **opcional** con `ON DELETE SET NULL`;
   - `order_number` deja de capturarse a mano: lo genera la aplicación desde
     la secuencia `purchase_order_number_seq`.
 - `end_users`:
-  - `person_type` pasa de `varchar(2)` a `varchar(4)`: los tipos de persona
-    son `PM` (persona moral) y `PFAE` (persona física con actividades
-    empresariales).
+  - `person_type` sigue siendo `varchar(2)`: los tipos de persona son `PM`
+    (persona moral) y `PF` (persona física).
 - `asset_types`:
   - se agregan las filas `maquinaria` (Maquinaria) y `equipo` (Equipo) al
     catálogo sembrado, que queda con `auto` (Auto), `maquinaria` y `equipo`.
+- `billing_entities`:
+  - **Plan B Administracion de Activos SA de CV** (RFC `PBA050830IKA`):
+    `AV. MOCTEZUMA # 3515`, interior `INTERIOR LOCAL E 1,2,7 Y 8`, colonia
+    `COLONIA CIUDAD DEL SOL`, CP `45050`, `ZAPOPAN`, `JALISCO`, correo
+    `facturas@planbarrendadora.com`;
+  - **Plan Multiasistencia SA de CV** (RFC `PMV170428N74`): `AV MOCTEZUMA
+    #3515`, interior `INTERIOR LOCAL G9`, colonia `COLONIA CIUDAD DEL SOL`, CP
+    `45050`, `ZAPOPAN`, `JALISCO`, correo `facturas@planmultiasistencia.com`.
+
+## Reinicio del registro de órdenes
+
+Las órdenes del registro anterior se eliminan y el folio consecutivo se
+reinicia: la secuencia `purchase_order_number_seq` vuelve a `1`, de modo que la
+primera orden nueva es la `0001`.
 
 ## Roles
 
@@ -72,3 +90,5 @@ roles**.
 | Revisión | Qué hace |
 |---|---|
 | `e5f6a7b8c9d0` | Crea la secuencia del número de orden, agrega `purchase_orders.contract_number`, vuelve opcional `requested_by_user_id`, ensancha `end_users.person_type` y siembra los tipos de activo `maquinaria` y `equipo` |
+| `f7a8b9c0d1e2` | Agrega `users.full_name` |
+| `a1b2c3d4e5f6` | Elimina las órdenes del registro anterior, reinicia la secuencia del folio en `0001` y escribe los datos de las dos empresas que facturan |

@@ -79,7 +79,7 @@ const STATUS_OPTIONS: { value: PurchaseOrderStatus; label: string }[] = [
 
 const PERSON_TYPE_OPTIONS: { value: PersonType; label: string }[] = [
   { value: 'PM', label: 'PM — Persona moral' },
-  { value: 'PFAE', label: 'PFAE — Persona física con actividades empresariales' },
+  { value: 'PF', label: 'PF — Persona física' },
 ]
 
 interface PurchaseOrderFormPageProps {
@@ -108,7 +108,7 @@ export function PurchaseOrderFormPage({ order }: PurchaseOrderFormPageProps) {
   const [endUserName, setEndUserName] = useState(() => order?.endUser.fullName ?? '')
   const [endUserTaxId, setEndUserTaxId] = useState(() => order?.endUser.taxId ?? '')
   const [endUserPersonType, setEndUserPersonType] = useState<PersonType>(
-    () => order?.endUser.personType ?? 'PFAE',
+    () => order?.endUser.personType ?? 'PF',
   )
   const [supplierId, setSupplierId] = useState<number | null>(
     () => order?.supplier.id ?? null,
@@ -331,7 +331,7 @@ export function PurchaseOrderFormPage({ order }: PurchaseOrderFormPageProps) {
     setScheduledPaymentDate('')
     setEndUserName('')
     setEndUserTaxId('')
-    setEndUserPersonType('PFAE')
+    setEndUserPersonType('PF')
     setSupplierId(null)
     setBillingEntityId(null)
     setAdvisorId(null)
@@ -544,22 +544,12 @@ export function PurchaseOrderFormPage({ order }: PurchaseOrderFormPageProps) {
                       onChange={setAdvisorId}
                       placeholder="Asesor del proveedor…"
                     />
-                    <CatalogSelect
-                      label="Ejecutivo"
-                      options={executiveOptions}
-                      value={executiveId}
-                      onChange={setExecutiveId}
-                      placeholder="Ejecutivo de la empresa…"
-                    />
                   </div>
                   {selectedAdvisor && (
                     <p className={styles.footnote}>
                       Asesor: {selectedAdvisor.name}
                       {selectedAdvisor.email ? ` · ${selectedAdvisor.email}` : ''}
                     </p>
-                  )}
-                  {selectedExecutive && (
-                    <p className={styles.footnote}>Ejecutivo: {selectedExecutive.name}</p>
                   )}
                 </div>
               </Section>
@@ -649,6 +639,13 @@ export function PurchaseOrderFormPage({ order }: PurchaseOrderFormPageProps) {
                         </option>
                       ))}
                     </Select>
+                    <CatalogSelect
+                      label="Ejecutivo"
+                      options={executiveOptions}
+                      value={executiveId}
+                      onChange={setExecutiveId}
+                      placeholder="Ejecutivo de la empresa…"
+                    />
                     <Select
                       label="Uso de CFDI"
                       value={cfdiUsageId ?? ''}
@@ -663,6 +660,13 @@ export function PurchaseOrderFormPage({ order }: PurchaseOrderFormPageProps) {
                       ))}
                     </Select>
                   </div>
+
+                  {selectedExecutive && (
+                    <p className={styles.footnote}>
+                      Ejecutivo: {selectedExecutive.name}
+                      {selectedExecutive.email ? ` · ${selectedExecutive.email}` : ''}
+                    </p>
+                  )}
                 </div>
               </Section>
 

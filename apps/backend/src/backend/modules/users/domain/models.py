@@ -13,6 +13,7 @@ class Role:
 class User:
     id: int | None
     username: str
+    full_name: str | None
     email: str | None
     password_hash: str
     is_active: bool

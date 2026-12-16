@@ -74,7 +74,7 @@ response:
       taxId: GUGV720701FB8           # str, required, RFC: identificador único del cliente
       fullName: VICTOR MANUEL GUERRERO GONZALEZ  # str, required
       contractNumber: 26009          # str, optional
-      personType: PFAE               # str, required, enum: [PM, PFAE]
+      personType: PF               # str, required, enum: [PM, PF]
 ```
 
 - [x] GET /api/billing-entities — busca empresas que facturan por texto
@@ -219,7 +219,7 @@ request:
   contractNumber: "26009"            # str, optional, máx: 50; solo lo guarda el admin
   endUserName: VICTOR MANUEL GUERRERO GONZALEZ  # str, required, 1-255
   endUserTaxId: GUGV720701FB8        # str, required, 1-13, RFC del cliente final
-  endUserPersonType: PFAE            # str, required, enum: [PM, PFAE]
+  endUserPersonType: PF            # str, required, enum: [PM, PF]
   supplierId: 1                      # int, required, debe existir en el catálogo de proveedores
   billingEntityId: 1                 # int, required, debe existir en el catálogo de empresas que facturan
   advisorId: 1                       # int, optional, asesor del proveedor
@@ -251,7 +251,7 @@ response:
     taxId: GUGV720701FB8
     fullName: VICTOR MANUEL GUERRERO GONZALEZ
     contractNumber: 26009
-    personType: PFAE
+    personType: PF
   supplier:                          # str, required
     legalName: MABER MOTORS SAPI DE CV
     taxId: MMO1808067L7
@@ -330,7 +330,7 @@ response:
     taxId: GUGV720701FB8
     fullName: VICTOR MANUEL GUERRERO GONZALEZ
     contractNumber: 26009
-    personType: PFAE
+    personType: PF
   supplier:                              # str, required
     legalName: MABER MOTORS SAPI DE CV
     taxId: MMO1808067L7
@@ -394,7 +394,7 @@ request:
   status: authorized                 # str, required, enum: [draft, sent, authorized, cancelled]
   endUserName: VICTOR MANUEL GUERRERO GONZALEZ  # str, required, 1-255
   endUserTaxId: GUGV720701FB8        # str, required, 1-13
-  endUserPersonType: PFAE            # str, required, enum: [PM, PFAE]
+  endUserPersonType: PF            # str, required, enum: [PM, PF]
   supplierId: 1                      # int, required
   billingEntityId: 1                 # int, required
   advisorId: 1                       # int, optional

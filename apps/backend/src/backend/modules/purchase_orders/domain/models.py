@@ -17,7 +17,7 @@ class PersonType(str, Enum):
     """Person type of the end user."""
 
     PERSONA_MORAL = "PM"
-    PERSONA_FISICA = "PFAE"
+    PERSONA_FISICA = "PF"
 
 
 @dataclass(frozen=True, slots=True)

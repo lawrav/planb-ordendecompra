@@ -108,7 +108,7 @@ Table end_users {
   tax_id           varchar(13)   [not null, unique, note: 'RFC del cliente final: identificador único']
   full_name        varchar(255)  [not null]
   contract_number  varchar(50)   [note: 'número de contrato del cliente final']
-  person_type      varchar(4)    [not null, note: 'PM (persona moral) o PFAE (persona física con actividades empresariales)']
+  person_type      varchar(2)    [not null, note: 'PM (persona moral) o PF (persona física)']
   created_at       timestamp     [default: `CURRENT_TIMESTAMP`]
   updated_at       timestamp     [default: `CURRENT_TIMESTAMP`]
 
