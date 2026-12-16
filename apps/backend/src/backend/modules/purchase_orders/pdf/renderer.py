@@ -124,9 +124,6 @@ SURFACE = Color(0.9686, 0.9686, 0.9686)
 RULE = Color(0.9686, 0.9686, 0.9686)
 MUTED_COLOR = Color(0.3294, 0.3294, 0.3294)
 PILL_SURFACE = Color(0.9059, 0.9059, 0.9059)
-PILL_PAYMENT_METHOD = Color(0.0431, 0.6588, 0.2902)
-PILL_CFDI_USAGE = Color(0.0745, 0.5569, 1.0)
-PILL_PAYMENT_TERM = Color(0.6, 0.1686, 1.0)
 FOOTER_RULE_COLOR = Color(0.7059, 0.0, 0.0)
 
 
@@ -795,15 +792,15 @@ class OrderPdfRenderer:
             )
 
         terms = [
-            ("Método de pago:", order.payment_method.code, PILL_PAYMENT_METHOD),
+            ("Método de pago:", order.payment_method.code, ""),
             (
                 "Uso de CFDI:",
-                f"{order.cfdi_usage.code} {order.cfdi_usage.name}",
-                PILL_CFDI_USAGE,
+                order.cfdi_usage.code,
+                f" {order.cfdi_usage.name}",
             ),
-            ("Forma de Pago:", order.payment_term.code, PILL_PAYMENT_TERM),
+            ("Forma de Pago:", order.payment_term.code, ""),
         ]
-        for index, (label, value, color) in enumerate(terms):
+        for index, (label, code, name) in enumerate(terms):
             row_top = item_top + index * AMOUNTS_ROW_PITCH
             painter.text(
                 AMOUNTS_RIGHT_LABEL_X,
@@ -812,17 +809,33 @@ class OrderPdfRenderer:
                 font_name=font(BODY_BOLD),
                 size=10,
             )
-            self._pill(
-                painter,
-                AMOUNTS_PILL_X,
+            value_x = (
+                AMOUNTS_RIGHT_LABEL_X
+                + stringWidth(label, font(BODY_BOLD), 10)
+                + stringWidth(" ", font(BODY_BOLD), 10)
+            )
+            painter.text(
+                value_x,
                 row_top,
-                value,
-                fill=color,
-                text_color=white,
+                code,
                 font_name=font(MONO_BOLD),
                 size=10,
-                max_width=CONTENT_RIGHT - AMOUNTS_PILL_X - 6,
+                color=black,
             )
+            if name:
+                painter.text(
+                    value_x + stringWidth(code, font(MONO_BOLD), 10),
+                    row_top,
+                    _truncate(
+                        name,
+                        font(BODY),
+                        10,
+                        CONTENT_RIGHT - value_x - 4,
+                    ),
+                    font_name=font(BODY),
+                    size=10,
+                    color=black,
+                )
 
         table_bottom = summary_top + 2 * AMOUNTS_ROW_PITCH + 16.0
         for separator_x in AMOUNTS_SEPARATOR_X:

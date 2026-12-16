@@ -58,9 +58,12 @@ El PDF usa los tokens del sistema de diseño: superficie blanca, bandas y
 contornos en grises arquitectónicos (`surface-container`, `outline-variant`) y
 el **rojo institucional** (`brand-red` / `tertiary`) como tercer nivel de
 énfasis: encabezado de "Facturar a", columna de etiquetas de la ficha del
-equipo y filete del pie. Las píldoras de los datos fiscales usan los colores
-de estado: verde para el método de pago, azul para el uso de CFDI y morado
-para la forma de pago.
+equipo y filete del pie.
+
+Los **datos fiscales se imprimen como texto plano**, sin chip ni color: la
+etiqueta en negritas y el valor (la clave del SAT en monoespaciada y, en el
+uso de CFDI, también su nombre) en el color del texto. La fecha de pago es la
+única cifra que conserva la píldora gris del documento de referencia.
 
 ## Descripción general
 

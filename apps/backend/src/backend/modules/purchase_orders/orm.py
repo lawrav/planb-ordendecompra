@@ -112,7 +112,7 @@ class EndUserORM(Base):
     tax_id: Mapped[str] = mapped_column(String(13), unique=True, index=True)
     full_name: Mapped[str] = mapped_column(String(255), index=True)
     contract_number: Mapped[str | None] = mapped_column(String(50), nullable=True)
-    person_type: Mapped[str] = mapped_column(String(4))
+    person_type: Mapped[str] = mapped_column(String(2))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
