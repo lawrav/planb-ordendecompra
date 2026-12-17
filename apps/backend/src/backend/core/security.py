@@ -29,17 +29,24 @@ def verify_password(password: str, password_hash: str) -> bool:
 class TokenPayload:
     user_id: int
     username: str
+    full_name: str
     roles: list[str]
     permissions: list[str]
 
 
 def create_access_token(
-    *, user_id: int, username: str, roles: list[str], permissions: list[str]
+    *,
+    user_id: int,
+    username: str,
+    full_name: str,
+    roles: list[str],
+    permissions: list[str],
 ) -> str:
     now = datetime.now(UTC)
     payload = {
         "sub": str(user_id),
         "username": username,
+        "full_name": full_name,
         "roles": roles,
         "permissions": permissions,
         "iat": now,
@@ -60,6 +67,7 @@ def decode_access_token(token: str) -> TokenPayload:
     return TokenPayload(
         user_id=int(payload["sub"]),
         username=payload.get("username", ""),
+        full_name=payload.get("full_name", ""),
         roles=payload.get("roles", []),
         permissions=payload.get("permissions", []),
     )

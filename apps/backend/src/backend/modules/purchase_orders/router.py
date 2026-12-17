@@ -233,7 +233,9 @@ async def create_purchase_order(
     )
     command = payload.to_domain(
         requested_by_user_id=token.user_id,
-        requested_by_name=token.username,
+        # The order keeps the name of the person who captured it: it is the one
+        # that the official PDF prints in the signature block.
+        requested_by_name=token.full_name or token.username,
     )
     # The contract number is assigned by the administrator.
     if "admin" not in token.roles:

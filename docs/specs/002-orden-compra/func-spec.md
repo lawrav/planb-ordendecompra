@@ -153,11 +153,12 @@ espaciado del PDF de referencia
 | Firmas | Tres columnas: "Solicitado por:", "Aprobado por:" y "Firma de Autorización:" |
 | Pie | Filete rojo y la dirección de la empresa |
 
-El nombre de quien capturó la orden se imprime como "Ejecutivo:" en la columna
-"Solicitado por:"; la columna "Aprobado por:" deja la línea del director en
-blanco para completarla a mano, igual que el espacio de firma. La imagen del
-equipo y el logo se obtienen de un link web, por lo que el PDF se arma con las
-imágenes descargadas de esas direcciones.
+El **nombre completo de quien capturó la orden** (el de la cuenta con la que
+inició sesión) se imprime como "Ejecutivo:" en la columna "Solicitado por:"; la
+columna "Aprobado por:" deja la línea del director en blanco para completarla a
+mano, igual que el espacio de firma. La imagen del equipo y el logo se obtienen
+de un link web, por lo que el PDF se arma con las imágenes descargadas de esas
+direcciones.
 
 ### Historial de órdenes de compra
 
@@ -257,7 +258,7 @@ versión, no. de serie y equipo.
 | Campo | PDF de referencia | Reglas |
 |---|---|---|
 | Importante | "Agradeceremos suministrar la unidad…" / "Favor de no entregar la unidad…" | **Textos fijos**, no se editan |
-| Solicitado por | Javier Velazquez | Usuario que capturó la orden (se llena solo), como "Ejecutivo:" |
+| Solicitado por | Javier Velazquez | **Nombre completo** de la cuenta que capturó la orden (se llena solo), como "Ejecutivo:" |
 | Aprobado por | Javier Velázquez | La línea del director **queda en blanco** para completarla a mano |
 | Firma de Autorización | firma manuscrita | **Espacio en blanco** para imprimir y firmar a mano |
 | Estatus | *no aparece en el PDF* | Catálogo: borrador, enviada, autorizada, cancelada. **Solo el administrador lo mueve** desde la edición de la orden; se guarda como dato, sin avisos ni aprobaciones |

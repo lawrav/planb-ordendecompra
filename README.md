@@ -104,8 +104,18 @@ docker compose up -d postgres     # levanta la base de datos
 npm run dev                       # frontend (5173) + backend (8000) en paralelo
 ```
 
-El usuario administrador local es `admin` / `admin123` (hash bcrypt en
-`apps/backend/.env.local`; solo para desarrollo).
+En una base de datos recién creada entra con cualquiera de las cuentas del
+equipo (ver abajo).
+
+### Cuentas del equipo
+
+Las cuentas de las personas que usan la aplicación las siembra la migración
+`c3d4e5f6a7b8`: Javier (admin) y Moni, Paloma, Rebeca y Janet (ventas), cada una
+con su nombre completo y su correo. La **contraseña inicial** de las cinco es
+`PlanB2026` y cada persona la cambia desde «Mi perfil». El bootstrap del
+usuario `admin` (hash bcrypt en `apps/backend/.env.local`; solo para
+desarrollo) queda como red de seguridad: solo crea su cuenta cuando nadie
+tiene el rol `admin`.
 
 ### Roles de la aplicación
 

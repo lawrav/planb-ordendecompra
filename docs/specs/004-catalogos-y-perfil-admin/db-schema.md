@@ -72,6 +72,38 @@ el `PUT /api/users/{user_id}` que ya existía.
 alter table suppliers add column email varchar(255) null;
 ```
 
+## Cuentas del equipo
+
+La migración `c3d4e5f6a7b8_seed_the_people_and_keep_only_two_companies.py`
+escribe las cuentas de las personas que usan la aplicación, con su nombre
+completo, su correo y su rol:
+
+| Usuario | Nombre completo | Correo | Rol |
+|---|---|---|---|
+| `Javier` | Javier Velázquez | planbarrendadora@gmail.com | `admin` |
+| `Moni` | Monica Ledesma | promo@planbarrendadora.com | `ventas` |
+| `Paloma` | Paloma Castro | control@planbarrendadora.com | `ventas` |
+| `Rebeca` | Rebeca Anaya | rebeca@planbarrendadora.com | `ventas` |
+| `Janet` | Janet Pérez | janet@planbarrendadora.com | `ventas` |
+
+Las cuentas que no estaban en la lista salen de la base de datos, con su
+asignación de rol. La **contraseña inicial** de las cinco es `PlanB2026` y cada
+persona la cambia desde «Mi perfil». El bootstrap del usuario `admin` (la red
+de seguridad de una base de datos recién creada) solo crea su cuenta cuando
+nadie tiene el rol `admin`, de modo que no vuelve a aparecer.
+
+La misma migración escribe a esas personas en el catálogo de **ejecutivos de la
+empresa**, para que la captura de la orden de compra las ofrezca, y deja el
+catálogo de **empresas que facturan** con solo dos registros:
+
+| Razón social | RFC |
+|---|---|
+| Plan B Administracion de Activos SA de CV | PBA050830IKA |
+| Plan Multiasistencia SA de CV | PMV170428N74 |
+
+Las empresas que solo eran de ejemplo se eliminan, y con ellas las órdenes que
+apuntaban a ellas.
+
 ## Permisos del módulo
 
 | Permiso | Permite |

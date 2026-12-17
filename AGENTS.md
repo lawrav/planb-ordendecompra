@@ -81,6 +81,12 @@ Reglas específicas del dominio:
   edición o eliminación de órdenes). Los crea y mantiene la app al arrancar.
 - Las cuentas de usuario guardan su **nombre completo** (`full_name`) aparte
   del `username` con el que inician sesión.
+- Las **cuentas del equipo** las siembra una migración: Javier (admin) y Moni,
+  Paloma, Rebeca y Janet (ventas), con contraseña inicial `PlanB2026`; el
+  bootstrap del usuario `admin` solo crea su cuenta cuando nadie tiene el rol
+  `admin`.
+- El PDF imprime el **nombre completo de quien capturó la orden** como
+  "Ejecutivo:" en la columna "Solicitado por:".
 - La navegación usa un **panel lateral izquierdo fijo** (visible en todas las
   pantallas, sin botón de hamburguesa); la opción «Cerrar sesión» vive al pie
   del panel.

@@ -16,6 +16,11 @@ response:
   token_type: bearer           # str, required, constant "bearer"
 ```
 
+El JWT lleva los claims `sub` (id de la cuenta), `username`, `full_name`
+(nombre completo; vacío si la cuenta no lo tiene), `roles`, `permissions`,
+`iat` y `exp`. La orden de compra usa el `full_name` para imprimir el nombre de
+quien la capturó; si viene vacío, se usa el `username`.
+
 ## User listing
 - [x] GET /api/users — list user accounts, optionally filtered by username
 ```yaml

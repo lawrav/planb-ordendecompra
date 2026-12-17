@@ -296,7 +296,7 @@ response:
   subtotal: "5300000.00"             # decimal, required, suma de los totales de las partidas
   discount: "0.00"                   # decimal, required
   total: "5300000.00"                # decimal, required, subtotal menos descuento
-  requestedBy: javier                # str, required, usuario que capturó la orden
+  requestedBy: Javier Velázquez       # str, required, nombre completo de la cuenta que capturó la orden
   createdAt: "2026-09-11T18:00:00Z"  # str, required, ISO 8601
 ```
 
@@ -379,7 +379,7 @@ response:
   subtotal: "5300000.00"                 # decimal, required
   discount: "0.00"                       # decimal, required
   total: "5300000.00"                    # decimal, required, subtotal menos descuento
-  requestedBy: javier                    # str, required
+  requestedBy: Javier Velázquez            # str, required
   createdAt: "2026-09-11T18:00:00Z"      # str, required, ISO 8601
 ```
 

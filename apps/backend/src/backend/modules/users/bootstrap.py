@@ -30,10 +30,24 @@ async def ensure_roles(session: AsyncSession) -> None:
 
 
 async def ensure_admin_user(session: AsyncSession) -> None:
+    """Creates the bootstrap admin account when nobody holds the admin role.
+
+    The accounts of the team are seeded by a migration, and Javier holds the
+    admin role, so the bootstrap account is only a safety net for a database
+    that was migrated without that seed.
+    """
     admin_role = await _ensure_role(session, ADMIN_ROLE_NAME, ADMIN_ROLE_PERMISSIONS)
 
     if not settings.admin.password_hash:
         log.warning("admin.bootstrap.skipped", reason="missing_password_hash")
+        return
+
+    stmt = select(user_roles_table.c.user_id).where(
+        user_roles_table.c.role_id == admin_role.id
+    )
+    assigned = (await session.execute(stmt)).scalars().first()
+    if assigned is not None:
+        log.info("admin.bootstrap.not_needed", reason="role_already_assigned")
         return
 
     stmt = select(UserORM).where(UserORM.username == settings.admin.username)
