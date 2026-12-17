@@ -20,6 +20,20 @@ class CatalogEntryNotFoundError(ResourceNotFoundError):
         super().__init__(resource_id=catalog_id, resource_name=catalog_name)
 
 
+class CatalogEntryAlreadyExistsError(BusinessError):
+    """A catalog entry with the same tax id is already registered."""
+
+    def __init__(self, catalog_name: str, tax_id: str) -> None:
+        self.catalog_name = catalog_name
+        self.tax_id = tax_id
+        super().__init__(
+            code="catalog_entry_already_exists",
+            message=(
+                f"El RFC {tax_id} ya está registrado en el catálogo de {catalog_name}."
+            ),
+        )
+
+
 class InvalidModelYearError(ValidationError):
     def __init__(self, model_year: int, minimum_year: int) -> None:
         self.model_year = model_year

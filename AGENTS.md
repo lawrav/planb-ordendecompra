@@ -69,6 +69,13 @@ Reglas específicas del dominio:
   mexicanas** (catálogos del SAT).
 - En la versión 1 los catálogos se administran **directamente en la base de
   datos** (sin pantallas de alta/edición en la app); la app solo los consulta.
+- El rol `admin` administra desde la aplicación los catálogos de **proveedores**
+  y de **empresas que facturan** (sección «Catálogos»): lo que captura se
+  escribe en las mismas tablas (`suppliers` y `billing_entities`) que consulta
+  la captura de la orden de compra. Los demás catálogos (asesores, ejecutivos,
+  métodos de pago, formas de pago, usos de CFDI y regímenes fiscales) se
+  siguen administrando en la base de datos. El asesor de un proveedor se
+  escribe como texto libre: si no existe en el catálogo, se da de alta.
 - La aplicación tiene **dos roles**: `admin` (todos los permisos) y `ventas`
   (capturar órdenes y consultar el historial; sin acceso a usuarios ni a la
   edición o eliminación de órdenes). Los crea y mantiene la app al arrancar.

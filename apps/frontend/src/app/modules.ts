@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import type { AuthUser } from '../lib/auth/AuthContext'
 import { UsersIcon } from './icons'
-import { NewOrderIcon, OrdersHistoryIcon } from './module-icons'
+import { CatalogsIcon, NewOrderIcon, OrdersHistoryIcon } from './module-icons'
 
 export interface AppModule {
   path: string
@@ -10,6 +10,8 @@ export interface AppModule {
   icon: ComponentType<{ size?: number }>
   requiredRole?: string
   requiredPermission?: string
+  /** Keeps the entry active on the paths below the module path. */
+  matchSubpaths?: boolean
 }
 
 // Register new modules here: the sidebar and the home page both read this list.
@@ -27,6 +29,14 @@ export const appModules: AppModule[] = [
     description: 'Consulta el historial de órdenes y vuelve a descargar sus PDF.',
     icon: OrdersHistoryIcon,
     requiredPermission: 'purchase_orders:list',
+  },
+  {
+    path: '/catalogs/suppliers',
+    title: 'Catálogos',
+    description: 'Da de alta y edita proveedores y empresas que facturan.',
+    icon: CatalogsIcon,
+    requiredPermission: 'catalogs:manage',
+    matchSubpaths: true,
   },
   {
     path: '/users',

@@ -101,10 +101,28 @@
 }
 
 .user {
+  display: block;
   padding: 0 0.75rem 0.5rem;
   font-size: 0.75rem;
   line-height: 1rem;
   color: var(--on-surface-variant);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.user:hover {
+  color: var(--on-surface);
+  text-decoration: underline;
+}
+
+.user:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.userActive {
+  color: var(--on-surface);
+  font-weight: 600;
 }
 
 /*

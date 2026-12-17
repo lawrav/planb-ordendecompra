@@ -107,7 +107,20 @@ def test_document_keeps_one_page_with_long_values() -> None:
     long_address = "Avenida 5 de Febrero 9940, Piso 3, Despacho 12, Colonia Centro"
     order = dataclasses.replace(
         order,
-        supplier=dataclasses.replace(order.supplier, address_lines=[long_address]),
+        supplier=dataclasses.replace(
+            order.supplier,
+            address=dataclasses.replace(
+                order.supplier.address,
+                street=long_address,
+                street_number=None,
+                interior=None,
+                neighborhood=None,
+                postal_code=None,
+                city=None,
+                state=None,
+                country=None,
+            ),
+        ),
     )
     order = dataclasses.replace(
         order,

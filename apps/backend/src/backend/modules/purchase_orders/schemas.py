@@ -2,17 +2,22 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import AfterValidator, Field, field_validator
+from pydantic import AfterValidator, EmailStr, Field, field_validator
 
 from backend.core.models import CoreModel, PagedResult
 from backend.modules.purchase_orders.domain.commands import (
+    BillingEntityCreate,
+    BillingEntityUpdate,
     EndUserCreate,
     PurchaseOrderCreate,
     PurchaseOrderData,
     PurchaseOrderItemCreate,
     PurchaseOrderUpdate,
+    SupplierCreate,
+    SupplierUpdate,
 )
 from backend.modules.purchase_orders.domain.models import (
+    Address,
     Advisor,
     AssetType,
     BillingEntity,
@@ -35,6 +40,10 @@ SEARCH_MAX_LENGTH = 100
 MODEL_YEAR_MIN = 1900
 MODEL_YEAR_MAX = 2100
 MAX_MODEL_YEAR_AGE = 10
+LEGAL_NAME_MAX_LENGTH = 255
+TAX_ID_MAX_LENGTH = 13
+ADVISOR_NAME_MAX_LENGTH = 150
+DEFAULT_COUNTRY = "México"
 
 Money = Annotated[
     Decimal,
@@ -185,12 +194,39 @@ class EndUserListResponse(CoreModel):
         return cls(items=[EndUserResponse.from_domain(e) for e in end_users])
 
 
+class AddressResponse(CoreModel):
+    """Address of a catalog entry, with the parts in which it is stored."""
+
+    street: str | None
+    street_number: str | None
+    interior: str | None
+    neighborhood: str | None
+    postal_code: str | None
+    city: str | None
+    state: str | None
+    country: str | None
+
+    @classmethod
+    def from_domain(cls, address: Address) -> "AddressResponse":
+        return cls(
+            street=address.street,
+            street_number=address.street_number,
+            interior=address.interior,
+            neighborhood=address.neighborhood,
+            postal_code=address.postal_code,
+            city=address.city,
+            state=address.state,
+            country=address.country,
+        )
+
+
 class SupplierResponse(CoreModel):
     id: int
     legal_name: str
     tax_id: str
-    address: str | None
+    address: AddressResponse
     phone: str | None
+    email: str | None
     contract_number: str | None
     advisor: AdvisorResponse | None
     executive: CompanyExecutiveResponse | None
@@ -201,10 +237,9 @@ class SupplierResponse(CoreModel):
             id=supplier.id or 0,
             legal_name=supplier.legal_name,
             tax_id=supplier.tax_id,
-            address="|".join(supplier.address_lines)
-            if supplier.address_lines
-            else None,
+            address=AddressResponse.from_domain(supplier.address),
             phone=supplier.phone,
+            email=supplier.email,
             contract_number=supplier.contract_number,
             advisor=(
                 AdvisorResponse.from_domain(supplier.advisor)
@@ -232,7 +267,7 @@ class BillingEntityResponse(CoreModel):
     legal_name: str
     tax_id: str
     tax_regime: CodedCatalogResponse
-    address: str | None
+    address: AddressResponse
     email: str | None
 
     @classmethod
@@ -242,7 +277,7 @@ class BillingEntityResponse(CoreModel):
             legal_name=entity.legal_name,
             tax_id=entity.tax_id,
             tax_regime=CodedCatalogResponse.from_domain(entity.tax_regime),
-            address="|".join(entity.address_lines) if entity.address_lines else None,
+            address=AddressResponse.from_domain(entity.address),
             email=entity.email,
         )
 
@@ -253,6 +288,133 @@ class BillingEntityListResponse(CoreModel):
     @classmethod
     def from_domain(cls, entities: list[BillingEntity]) -> "BillingEntityListResponse":
         return cls(items=[BillingEntityResponse.from_domain(e) for e in entities])
+
+
+class AddressRequest(CoreModel):
+    """Address captured by the administrator, with the parts in which it is stored."""
+
+    street: str = Field(min_length=1, max_length=255)
+    street_number: str = Field(min_length=1, max_length=50)
+    interior: str | None = Field(default=None, max_length=100)
+    neighborhood: str = Field(min_length=1, max_length=255)
+    postal_code: str = Field(min_length=1, max_length=20)
+    city: str = Field(min_length=1, max_length=120)
+    state: str = Field(min_length=1, max_length=120)
+    country: str = Field(default=DEFAULT_COUNTRY, min_length=1, max_length=120)
+
+    def to_domain(self) -> Address:
+        return Address(
+            street=self.street.strip(),
+            street_number=self.street_number.strip(),
+            interior=self.interior.strip() if self.interior else None,
+            neighborhood=self.neighborhood.strip(),
+            postal_code=self.postal_code.strip(),
+            city=self.city.strip(),
+            state=self.state.strip(),
+            country=self.country.strip(),
+        )
+
+
+class SupplierDataRequest(CoreModel):
+    """Data of a supplier of the catalog, shared by the creation and the edition."""
+
+    legal_name: str = Field(min_length=1, max_length=LEGAL_NAME_MAX_LENGTH)
+    tax_id: str = Field(min_length=1, max_length=TAX_ID_MAX_LENGTH)
+    address: AddressRequest
+    phone: str | None = Field(default=None, max_length=50)
+    email: EmailStr | None = None
+    advisor_name: str = Field(min_length=1, max_length=ADVISOR_NAME_MAX_LENGTH)
+
+    @field_validator("tax_id")
+    @classmethod
+    def _normalize_tax_id(cls, value: str) -> str:
+        return value.strip().upper()
+
+    @field_validator("legal_name", "advisor_name")
+    @classmethod
+    def _strip_text(cls, value: str) -> str:
+        return value.strip()
+
+    @field_validator("phone")
+    @classmethod
+    def _strip_phone(cls, value: str | None) -> str | None:
+        return value.strip() if value else None
+
+
+class SupplierCreateRequest(SupplierDataRequest):
+    """New supplier of the catalog."""
+
+    def to_domain(self) -> SupplierCreate:
+        return SupplierCreate(
+            legal_name=self.legal_name,
+            tax_id=self.tax_id,
+            address=self.address.to_domain(),
+            phone=self.phone,
+            email=self.email,
+            advisor_name=self.advisor_name,
+        )
+
+
+class SupplierUpdateRequest(SupplierDataRequest):
+    """Edition of a supplier of the catalog."""
+
+    def to_domain(self, supplier_id: int) -> SupplierUpdate:
+        return SupplierUpdate(
+            supplier_id=supplier_id,
+            legal_name=self.legal_name,
+            tax_id=self.tax_id,
+            address=self.address.to_domain(),
+            phone=self.phone,
+            email=self.email,
+            advisor_name=self.advisor_name,
+        )
+
+
+class BillingEntityDataRequest(CoreModel):
+    """Data of a company that invoices, shared by the creation and the edition."""
+
+    legal_name: str = Field(min_length=1, max_length=LEGAL_NAME_MAX_LENGTH)
+    tax_id: str = Field(min_length=1, max_length=TAX_ID_MAX_LENGTH)
+    tax_regime_id: int = Field(gt=0)
+    address: AddressRequest
+    email: EmailStr
+
+    @field_validator("tax_id")
+    @classmethod
+    def _normalize_tax_id(cls, value: str) -> str:
+        return value.strip().upper()
+
+    @field_validator("legal_name")
+    @classmethod
+    def _strip_text(cls, value: str) -> str:
+        return value.strip()
+
+
+class BillingEntityCreateRequest(BillingEntityDataRequest):
+    """New company that can invoice the purchase orders."""
+
+    def to_domain(self) -> BillingEntityCreate:
+        return BillingEntityCreate(
+            legal_name=self.legal_name,
+            tax_id=self.tax_id,
+            tax_regime_id=self.tax_regime_id,
+            address=self.address.to_domain(),
+            email=str(self.email),
+        )
+
+
+class BillingEntityUpdateRequest(BillingEntityDataRequest):
+    """Edition of a company that can invoice the purchase orders."""
+
+    def to_domain(self, billing_entity_id: int) -> BillingEntityUpdate:
+        return BillingEntityUpdate(
+            billing_entity_id=billing_entity_id,
+            legal_name=self.legal_name,
+            tax_id=self.tax_id,
+            tax_regime_id=self.tax_regime_id,
+            address=self.address.to_domain(),
+            email=str(self.email),
+        )
 
 
 class PurchaseOrderItemRequest(CoreModel):

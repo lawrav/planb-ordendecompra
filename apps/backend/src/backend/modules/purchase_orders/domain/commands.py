@@ -3,6 +3,7 @@ from datetime import date
 from decimal import Decimal
 
 from backend.modules.purchase_orders.domain.models import (
+    Address,
     PersonType,
     PurchaseOrderStatus,
 )
@@ -63,3 +64,47 @@ class PurchaseOrderUpdate:
     purchase_order_id: int
     status: PurchaseOrderStatus
     data: PurchaseOrderData
+
+
+@dataclass(frozen=True, slots=True)
+class SupplierCreate:
+    """New supplier of the catalog, captured by the administrator."""
+
+    legal_name: str
+    tax_id: str
+    address: Address
+    phone: str | None
+    email: str | None
+    advisor_name: str
+
+
+@dataclass(frozen=True, slots=True)
+class SupplierUpdate:
+    supplier_id: int
+    legal_name: str
+    tax_id: str
+    address: Address
+    phone: str | None
+    email: str | None
+    advisor_name: str
+
+
+@dataclass(frozen=True, slots=True)
+class BillingEntityCreate:
+    """New company that can invoice the purchase orders."""
+
+    legal_name: str
+    tax_id: str
+    tax_regime_id: int
+    address: Address
+    email: str
+
+
+@dataclass(frozen=True, slots=True)
+class BillingEntityUpdate:
+    billing_entity_id: int
+    legal_name: str
+    tax_id: str
+    tax_regime_id: int
+    address: Address
+    email: str

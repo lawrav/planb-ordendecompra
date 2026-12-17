@@ -34,6 +34,7 @@ import {
 import { useApiQuery } from '../../lib/api/useApiQuery'
 import { useAuth } from '../../lib/auth/AuthContext'
 import { formatAmount } from '../../lib/format/currency'
+import { formatAddress } from '../../lib/format/address'
 import { formatDate, todayAsInputValue } from '../../lib/format/date'
 import type {
   PersonType,
@@ -362,7 +363,7 @@ export function PurchaseOrderFormPage({ order }: PurchaseOrderFormPageProps) {
         { label: 'RFC', value: selectedSupplier.taxId, mono: true },
         {
           label: 'Domicilio',
-          value: selectedSupplier.address?.split('|').join(', ') ?? '—',
+          value: formatAddress(selectedSupplier.address),
         },
       ]
     : []
@@ -376,7 +377,7 @@ export function PurchaseOrderFormPage({ order }: PurchaseOrderFormPageProps) {
         },
         {
           label: 'Domicilio fiscal',
-          value: selectedBillingEntity.address?.split('|').join(', ') ?? '—',
+          value: formatAddress(selectedBillingEntity.address),
         },
         { label: 'Correo', value: selectedBillingEntity.email ?? '—' },
       ]

@@ -38,11 +38,11 @@ export function Sidebar() {
               Inicio
             </NavLink>
           </li>
-          {modules.map(({ path, title, icon: ModuleIcon }) => (
+          {modules.map(({ path, title, icon: ModuleIcon, matchSubpaths }) => (
             <li key={path}>
               <NavLink
                 to={path}
-                end
+                end={!matchSubpaths}
                 className={({ isActive }) =>
                   [styles.item, isActive ? styles.itemActive : ''].filter(Boolean).join(' ')
                 }
@@ -58,7 +58,14 @@ export function Sidebar() {
       </nav>
 
       <div className={styles.footer}>
-        <p className={styles.user}>Sesión de {user?.username}</p>
+        <NavLink
+          to="/perfil"
+          className={({ isActive }) =>
+            [styles.user, isActive ? styles.userActive : ''].filter(Boolean).join(' ')
+          }
+        >
+          Sesión de {user?.username}
+        </NavLink>
         <button type="button" className={styles.item} onClick={logout}>
           <span className={`${styles.icon} ${styles.iconMuted}`}>
             <SignOutIcon size={20} />

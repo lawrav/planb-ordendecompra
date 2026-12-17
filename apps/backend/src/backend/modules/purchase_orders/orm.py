@@ -136,6 +136,7 @@ class SupplierORM(Base):
     state: Mapped[str | None] = mapped_column(String(120), nullable=True)
     country: Mapped[str | None] = mapped_column(String(120), nullable=True)
     phone: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    email: Mapped[str | None] = mapped_column(String(255), nullable=True)
     contract_number: Mapped[str | None] = mapped_column(String(50), nullable=True)
     advisor_id: Mapped[int | None] = mapped_column(
         ForeignKey("advisors.id"), nullable=True

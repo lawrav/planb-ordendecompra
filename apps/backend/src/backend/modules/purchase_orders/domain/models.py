@@ -78,12 +78,49 @@ class EndUser:
 
 
 @dataclass(frozen=True, slots=True)
+class Address:
+    """Fiscal address of a supplier or a billing entity, kept in its parts."""
+
+    street: str | None = None
+    street_number: str | None = None
+    interior: str | None = None
+    neighborhood: str | None = None
+    postal_code: str | None = None
+    city: str | None = None
+    state: str | None = None
+    country: str | None = None
+
+    @property
+    def lines(self) -> list[str]:
+        """Address as loose lines, the way it is printed on the PDF."""
+        lines: list[str] = []
+        street_line = " ".join(
+            part for part in (self.street, self.street_number) if part
+        )
+        if street_line:
+            lines.append(street_line)
+        if self.interior:
+            lines.append(self.interior)
+        if self.neighborhood:
+            lines.append(self.neighborhood)
+        locality = " ".join(part for part in (self.postal_code, self.city) if part)
+        if locality:
+            lines.append(locality)
+        if self.state:
+            lines.append(self.state)
+        if self.country:
+            lines.append(self.country)
+        return lines
+
+
+@dataclass(frozen=True, slots=True)
 class Supplier:
     id: int | None
     legal_name: str
     tax_id: str
-    address_lines: list[str]
+    address: Address
     phone: str | None
+    email: str | None
     contract_number: str | None
     advisor: Advisor | None
     executive: CompanyExecutive | None
@@ -95,7 +132,7 @@ class BillingEntity:
     legal_name: str
     tax_id: str
     tax_regime: TaxRegime
-    address_lines: list[str]
+    address: Address
     email: str | None
 
 

@@ -54,6 +54,17 @@ async def list_users(
     return UserPageResponse.from_domain(result)
 
 
+@router.get("/users/me", response_model=UserResponse)
+async def get_current_user(
+    service: UserServiceDep,
+    token: CurrentTokenDep,
+) -> UserResponse:
+    """Data of the authenticated user, for the profile screen."""
+    log.info("user.get_current.request", user_id=token.user_id)
+    user = await service.get(token.user_id)
+    return UserResponse.from_domain(user)
+
+
 @router.get("/roles", response_model=RoleListResponse)
 async def list_roles(
     service: UserServiceDep,

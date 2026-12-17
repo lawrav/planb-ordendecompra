@@ -441,14 +441,14 @@ class OrderPdfRenderer:
         left_rows = [
             ("Empresa:", supplier.legal_name),
             ("RFC:", supplier.tax_id),
-            ("Dirección:", ", ".join(supplier.address_lines)),
+            ("Dirección:", ", ".join(supplier.address.lines)),
             ("Asesor:", supplier.advisor.name if supplier.advisor else ""),
             ("Correo:", (supplier.advisor.email or "") if supplier.advisor else ""),
         ]
         right_rows = [
             ("Empresa:", entity.legal_name),
             ("RFC:", entity.tax_id),
-            ("Dirección:", ", ".join(entity.address_lines)),
+            ("Dirección:", ", ".join(entity.address.lines)),
             (
                 "Régimen fiscal:",
                 f"{entity.tax_regime.code} {entity.tax_regime.name}",

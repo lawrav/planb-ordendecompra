@@ -10,9 +10,9 @@ class ResourceNotFoundError(Exception):
 class BusinessError(Exception):
     """Generic business rule violation, identified by a code."""
 
-    def __init__(self, code: str) -> None:
+    def __init__(self, code: str, message: str | None = None) -> None:
         self.code = code
-        super().__init__(f"Business rule violation: {code}")
+        super().__init__(message or f"Business rule violation: {code}")
 
 
 class AuthenticationError(Exception):

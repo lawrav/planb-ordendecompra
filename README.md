@@ -45,11 +45,12 @@ funcionalidad propia de PlanB es el módulo de órdenes de compra.
 - **Autenticación y usuarios** (heredado de la plantilla): login con JWT,
   administración de usuarios, roles y permisos; bootstrap de usuario admin.
   *Ya implementado.*
-- **Catálogos base** (implementado): proveedores, clientes finales (identificados
+- **Catálogos base**: proveedores, clientes finales (identificados
   por su RFC y con su número de contrato), datos fiscales de las empresas que
   facturan, asesores, ejecutivos y catálogos fiscales oficiales (forma de
-  pago, uso de CFDI, régimen fiscal). En la v1 se administran directamente en
-  la base de datos.
+  pago, uso de CFDI, régimen fiscal). El rol `admin` da de alta y edita desde
+  la aplicación los proveedores y las empresas que facturan; los demás
+  catálogos se administran directamente en la base de datos.
 - **Captura de la orden de compra** (implementado): el **número de orden lo
   genera la aplicación** (consecutivo, desde `0001`), el **número de contrato
   lo asigna el administrador**, el cliente final se captura con su nombre, su
@@ -113,11 +114,17 @@ La aplicación tiene **dos roles**, que crea y mantiene ella misma al arrancar
 
 | Rol | Permisos | Qué puede hacer |
 |---|---|---|
-| `admin` | `*` | Todo: administra usuarios, captura y consulta órdenes, edita órdenes (estatus y número de contrato) y elimina órdenes y usuarios |
+| `admin` | `*` | Todo: administra usuarios y catálogos (proveedores y empresas que facturan), captura y consulta órdenes, edita órdenes (estatus y número de contrato) y elimina órdenes y usuarios |
 | `ventas` | `catalogs:list`, `purchase_orders:create`, `purchase_orders:find`, `purchase_orders:list` | Capturar nuevas órdenes de compra y consultar el historial (abrir las órdenes y descargar su PDF) |
 
 El historial de órdenes lo consultan `admin` y `ventas`; el rol `ventas` no
 ve ni toca nada relacionado a los usuarios.
+
+El módulo de **Catálogos** (alta y edición de proveedores y de empresas que
+facturan) es exclusivo del rol `admin`, con el permiso `catalogs:manage`. Los
+registros que se capturan ahí se escriben en las mismas tablas que usa la
+captura de la orden de compra, así que quedan disponibles de inmediato en el
+buscador de proveedores y en el bloque «Facturar a» del PDF.
 
 ### Datos de la empresa para el PDF
 

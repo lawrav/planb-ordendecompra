@@ -11,6 +11,7 @@ from backend.core.logging import log
 from backend.core.models import PagedResult, PaginationParams
 from backend.modules.purchase_orders.domain.commands import EndUserCreate
 from backend.modules.purchase_orders.domain.models import (
+    Address,
     Advisor,
     AssetType,
     BillingEntity,
@@ -42,7 +43,7 @@ from backend.modules.purchase_orders.orm import (
 )
 
 
-def _address_lines(
+def _address(
     street: str | None,
     street_number: str | None,
     interior: str | None,
@@ -51,24 +52,18 @@ def _address_lines(
     city: str | None,
     state: str | None,
     country: str | None,
-) -> list[str]:
-    """Address as loose lines, the way it is printed on the PDF."""
-    lines: list[str] = []
-    street_line = " ".join(part for part in (street, street_number) if part)
-    if street_line:
-        lines.append(street_line)
-    if interior:
-        lines.append(interior)
-    if neighborhood:
-        lines.append(neighborhood)
-    locality = " ".join(part for part in (postal_code, city) if part)
-    if locality:
-        lines.append(locality)
-    if state:
-        lines.append(state)
-    if country:
-        lines.append(country)
-    return lines
+) -> Address:
+    """Address of a catalog entry, read from its stored parts."""
+    return Address(
+        street=street,
+        street_number=street_number,
+        interior=interior,
+        neighborhood=neighborhood,
+        postal_code=postal_code,
+        city=city,
+        state=state,
+        country=country,
+    )
 
 
 class CatalogRepository:
@@ -243,6 +238,10 @@ class CatalogRepository:
         orm = await self._session.get(CfdiUsageORM, cfdi_usage_id)
         return CfdiUsage(id=orm.id, code=orm.code, name=orm.name) if orm else None
 
+    async def get_tax_regime(self, tax_regime_id: int) -> TaxRegime | None:
+        orm = await self._session.get(TaxRegimeORM, tax_regime_id)
+        return TaxRegime(id=orm.id, code=orm.code, name=orm.name) if orm else None
+
     async def get_asset_type(self, asset_type_id: int) -> AssetType | None:
         orm = await self._session.get(AssetTypeORM, asset_type_id)
         return AssetType(id=orm.id, code=orm.code, name=orm.name) if orm else None
@@ -264,6 +263,165 @@ class CatalogRepository:
         await self._session.flush()
         return self._end_user_to_domain(orm)
 
+    async def get_supplier_by_tax_id(self, tax_id: str) -> Supplier | None:
+        stmt = (
+            select(SupplierORM)
+            .options(
+                selectinload(SupplierORM.advisor),
+                selectinload(SupplierORM.executive),
+            )
+            .where(SupplierORM.tax_id == tax_id)
+        )
+        orm = (await self._session.execute(stmt)).scalar_one_or_none()
+        return self._supplier_to_domain(orm) if orm is not None else None
+
+    async def get_billing_entity_by_tax_id(self, tax_id: str) -> BillingEntity | None:
+        stmt = (
+            select(BillingEntityORM)
+            .options(selectinload(BillingEntityORM.tax_regime))
+            .where(BillingEntityORM.tax_id == tax_id)
+        )
+        orm = (await self._session.execute(stmt)).scalar_one_or_none()
+        return self._billing_entity_to_domain(orm) if orm is not None else None
+
+    async def find_advisor_by_name(self, name: str) -> Advisor | None:
+        """Looks for an advisor by name, ignoring case and surrounding spaces."""
+        stmt = select(AdvisorORM).where(
+            func.lower(func.trim(AdvisorORM.name)) == name.strip().lower()
+        )
+        orm = (await self._session.execute(stmt)).scalars().first()
+        return Advisor(id=orm.id, name=orm.name, email=orm.email) if orm else None
+
+    async def create_advisor(self, name: str) -> Advisor:
+        orm = AdvisorORM(name=name)
+        self._session.add(orm)
+        await self._session.flush()
+        await self._session.commit()
+        log.debug("purchase_order.repository.create_advisor", advisor_id=orm.id)
+        return Advisor(id=orm.id, name=orm.name, email=orm.email)
+
+    async def create_supplier(
+        self,
+        *,
+        legal_name: str,
+        tax_id: str,
+        address: Address,
+        phone: str | None,
+        email: str | None,
+        advisor_id: int,
+    ) -> Supplier:
+        orm = SupplierORM(
+            legal_name=legal_name,
+            tax_id=tax_id,
+            phone=phone,
+            email=email,
+            advisor_id=advisor_id,
+        )
+        self._apply_address(orm, address)
+        self._session.add(orm)
+        await self._session.flush()
+        # The relationships are loaded explicitly: reading them lazily outside
+        # the async context raises MissingGreenlet.
+        await self._session.refresh(orm, ["advisor", "executive"])
+        await self._session.commit()
+        log.debug("purchase_order.repository.create_supplier", supplier_id=orm.id)
+        return self._supplier_to_domain(orm)
+
+    async def update_supplier(
+        self,
+        supplier_id: int,
+        *,
+        legal_name: str,
+        tax_id: str,
+        address: Address,
+        phone: str | None,
+        email: str | None,
+        advisor_id: int,
+    ) -> Supplier:
+        orm = await self._session.get(SupplierORM, supplier_id)
+        if orm is None:
+            raise ResourceNotFoundError(
+                resource_id=supplier_id, resource_name="supplier"
+            )
+        orm.legal_name = legal_name
+        orm.tax_id = tax_id
+        orm.phone = phone
+        orm.email = email
+        orm.advisor_id = advisor_id
+        self._apply_address(orm, address)
+        await self._session.flush()
+        await self._session.refresh(orm, ["advisor", "executive"])
+        await self._session.commit()
+        log.debug("purchase_order.repository.update_supplier", supplier_id=orm.id)
+        return self._supplier_to_domain(orm)
+
+    async def create_billing_entity(
+        self,
+        *,
+        legal_name: str,
+        tax_id: str,
+        tax_regime_id: int,
+        address: Address,
+        email: str,
+    ) -> BillingEntity:
+        orm = BillingEntityORM(
+            legal_name=legal_name,
+            tax_id=tax_id,
+            tax_regime_id=tax_regime_id,
+            email=email,
+        )
+        self._apply_address(orm, address)
+        self._session.add(orm)
+        await self._session.flush()
+        # The relationship is loaded explicitly: reading it lazily outside the
+        # async context raises MissingGreenlet.
+        await self._session.refresh(orm, ["tax_regime"])
+        await self._session.commit()
+        log.debug(
+            "purchase_order.repository.create_billing_entity", billing_entity_id=orm.id
+        )
+        return self._billing_entity_to_domain(orm)
+
+    async def update_billing_entity(
+        self,
+        billing_entity_id: int,
+        *,
+        legal_name: str,
+        tax_id: str,
+        tax_regime_id: int,
+        address: Address,
+        email: str,
+    ) -> BillingEntity:
+        orm = await self._session.get(BillingEntityORM, billing_entity_id)
+        if orm is None:
+            raise ResourceNotFoundError(
+                resource_id=billing_entity_id, resource_name="billing_entity"
+            )
+        orm.legal_name = legal_name
+        orm.tax_id = tax_id
+        orm.tax_regime_id = tax_regime_id
+        orm.email = email
+        self._apply_address(orm, address)
+        await self._session.flush()
+        await self._session.refresh(orm, ["tax_regime"])
+        await self._session.commit()
+        log.debug(
+            "purchase_order.repository.update_billing_entity",
+            billing_entity_id=orm.id,
+        )
+        return self._billing_entity_to_domain(orm)
+
+    @staticmethod
+    def _apply_address(orm: SupplierORM | BillingEntityORM, address: Address) -> None:
+        orm.street = address.street
+        orm.street_number = address.street_number
+        orm.interior = address.interior
+        orm.neighborhood = address.neighborhood
+        orm.postal_code = address.postal_code
+        orm.city = address.city
+        orm.state = address.state
+        orm.country = address.country
+
     @staticmethod
     def _advisor_to_domain(orm: AdvisorORM | None) -> Advisor | None:
         if orm is None:
@@ -284,7 +442,7 @@ class CatalogRepository:
             id=orm.id,
             legal_name=orm.legal_name,
             tax_id=orm.tax_id,
-            address_lines=_address_lines(
+            address=_address(
                 orm.street,
                 orm.street_number,
                 orm.interior,
@@ -295,6 +453,7 @@ class CatalogRepository:
                 orm.country,
             ),
             phone=orm.phone,
+            email=orm.email,
             contract_number=orm.contract_number,
             advisor=CatalogRepository._advisor_to_domain(orm.advisor),
             executive=CatalogRepository._executive_to_domain(orm.executive),
@@ -321,7 +480,7 @@ class CatalogRepository:
                 code=orm.tax_regime.code,
                 name=orm.tax_regime.name,
             ),
-            address_lines=_address_lines(
+            address=_address(
                 orm.street,
                 orm.street_number,
                 orm.interior,
@@ -597,7 +756,7 @@ class PurchaseOrderRepository:
                 id=orm.supplier.id,
                 legal_name=orm.supplier.legal_name,
                 tax_id=orm.supplier.tax_id,
-                address_lines=_address_lines(
+                address=_address(
                     orm.supplier.street,
                     orm.supplier.street_number,
                     orm.supplier.interior,
@@ -608,6 +767,7 @@ class PurchaseOrderRepository:
                     orm.supplier.country,
                 ),
                 phone=orm.supplier.phone,
+                email=orm.supplier.email,
                 contract_number=orm.supplier.contract_number,
                 advisor=(
                     Advisor(
@@ -637,7 +797,7 @@ class PurchaseOrderRepository:
                     code=orm.billing_entity.tax_regime.code,
                     name=orm.billing_entity.tax_regime.name,
                 ),
-                address_lines=_address_lines(
+                address=_address(
                     orm.billing_entity.street,
                     orm.billing_entity.street_number,
                     orm.billing_entity.interior,

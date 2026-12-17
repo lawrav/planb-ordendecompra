@@ -46,9 +46,17 @@ response:
     - id: 1                       # int, required
       legalName: MABER MOTORS SAPI DE CV  # str, required
       taxId: MMO1808067L7         # str, required, RFC de 12 o 13 caracteres
-      address:                    # str, optional, domicilio en líneas separadas por "|"
-        "Avenida 5 de Febrero 9940|Jurica|76100 Querétaro|Querétaro"
+      address:                    # object, required, domicilio fiscal por partes
+        street: Avenida 5 de Febrero
+        streetNumber: "9940"
+        interior: null
+        neighborhood: Jurica
+        postalCode: "76100"
+        city: Querétaro
+        state: Querétaro
+        country: México
       phone: 442 522 8797         # str, optional
+      email: null                 # str, optional
       contractNumber: 26009       # str, optional
       advisor:                    # str, optional
         id: 1
@@ -94,8 +102,15 @@ response:
         id: 601
         code: "601"
         name: General de Ley Personas Morales
-      address:                       # str, optional, domicilio fiscal en líneas separadas por "|"
-        "Av. Moctezuma 3515 Planta baja|Hotel Presidente Local 4E|Col. Cd. del Sol|45050|Zapopan, Jalisco|México"
+      address:                       # object, required, domicilio fiscal por partes
+        street: Av. Moctezuma 3515 Planta baja
+        streetNumber: Local 4E
+        interior: Hotel Presidente Local 4E
+        neighborhood: Col. Cd. del Sol
+        postalCode: "45050"
+        city: Zapopan
+        state: Jalisco
+        country: México
       email: hola@planbarrendadora.com  # str, optional, formato email
 ```
 

@@ -7,7 +7,9 @@ from backend.core.logging import log
 from backend.core.models import PaginationParams
 from backend.core.security import has_permission
 from backend.modules.purchase_orders.dependencies import (
+    CatalogServiceDep,
     CatalogsListDep,
+    CatalogsManageDep,
     CurrentTokenDep,
     PurchaseOrderCreateDep,
     PurchaseOrderDeleteDep,
@@ -20,7 +22,10 @@ from backend.modules.purchase_orders.domain.models import PurchaseOrderStatus
 from backend.modules.purchase_orders.schemas import (
     AdvisorListResponse,
     AssetTypeListResponse,
+    BillingEntityCreateRequest,
     BillingEntityListResponse,
+    BillingEntityResponse,
+    BillingEntityUpdateRequest,
     CfdiUsageListResponse,
     CompanyExecutiveListResponse,
     EndUserListResponse,
@@ -30,7 +35,10 @@ from backend.modules.purchase_orders.schemas import (
     PurchaseOrderPageResponse,
     PurchaseOrderResponse,
     PurchaseOrderUpdateRequest,
+    SupplierCreateRequest,
     SupplierListResponse,
+    SupplierResponse,
+    SupplierUpdateRequest,
     TaxRegimeListResponse,
 )
 
@@ -50,15 +58,34 @@ async def list_suppliers(
     return SupplierListResponse.from_domain(suppliers)
 
 
-@router.get("/end-users", response_model=EndUserListResponse)
-async def list_end_users(
-    service: PurchaseOrderServiceDep,
-    _token: CatalogsListDep,
-    q: Annotated[str | None, Query(max_length=100)] = None,
-) -> EndUserListResponse:
-    log.info("purchase_order.catalog.end_users.request", q=q)
-    end_users = await service.list_end_users(q)
-    return EndUserListResponse.from_domain(end_users)
+@router.post(
+    "/suppliers",
+    response_model=SupplierResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_supplier(
+    payload: SupplierCreateRequest,
+    service: CatalogServiceDep,
+    _token: CatalogsManageDep,
+) -> SupplierResponse:
+    log.info("purchase_order.catalog.suppliers.create.request", tax_id=payload.tax_id)
+    supplier = await service.create_supplier(payload.to_domain())
+    return SupplierResponse.from_domain(supplier)
+
+
+@router.put("/suppliers/{supplier_id}", response_model=SupplierResponse)
+async def update_supplier(
+    supplier_id: int,
+    payload: SupplierUpdateRequest,
+    service: CatalogServiceDep,
+    _token: CatalogsManageDep,
+) -> SupplierResponse:
+    log.info(
+        "purchase_order.catalog.suppliers.update.request",
+        supplier_id=supplier_id,
+    )
+    supplier = await service.update_supplier(payload.to_domain(supplier_id))
+    return SupplierResponse.from_domain(supplier)
 
 
 @router.get("/billing-entities", response_model=BillingEntityListResponse)
@@ -70,6 +97,51 @@ async def list_billing_entities(
     log.info("purchase_order.catalog.billing_entities.request", q=q)
     entities = await service.list_billing_entities(q)
     return BillingEntityListResponse.from_domain(entities)
+
+
+@router.post(
+    "/billing-entities",
+    response_model=BillingEntityResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_billing_entity(
+    payload: BillingEntityCreateRequest,
+    service: CatalogServiceDep,
+    _token: CatalogsManageDep,
+) -> BillingEntityResponse:
+    log.info(
+        "purchase_order.catalog.billing_entities.create.request", tax_id=payload.tax_id
+    )
+    entity = await service.create_billing_entity(payload.to_domain())
+    return BillingEntityResponse.from_domain(entity)
+
+
+@router.put(
+    "/billing-entities/{billing_entity_id}", response_model=BillingEntityResponse
+)
+async def update_billing_entity(
+    billing_entity_id: int,
+    payload: BillingEntityUpdateRequest,
+    service: CatalogServiceDep,
+    _token: CatalogsManageDep,
+) -> BillingEntityResponse:
+    log.info(
+        "purchase_order.catalog.billing_entities.update.request",
+        billing_entity_id=billing_entity_id,
+    )
+    entity = await service.update_billing_entity(payload.to_domain(billing_entity_id))
+    return BillingEntityResponse.from_domain(entity)
+
+
+@router.get("/end-users", response_model=EndUserListResponse)
+async def list_end_users(
+    service: PurchaseOrderServiceDep,
+    _token: CatalogsListDep,
+    q: Annotated[str | None, Query(max_length=100)] = None,
+) -> EndUserListResponse:
+    log.info("purchase_order.catalog.end_users.request", q=q)
+    end_users = await service.list_end_users(q)
+    return EndUserListResponse.from_domain(end_users)
 
 
 @router.get("/advisors", response_model=AdvisorListResponse)

@@ -83,6 +83,14 @@ class UserService:
         log.info("user.list_roles.end", returned=len(roles))
         return roles
 
+    async def get(self, user_id: int) -> User:
+        log.info("user.get.start", user_id=user_id)
+        user = await self._repository.get_by_id(user_id)
+        if user is None:
+            raise ResourceNotFoundError(resource_id=user_id, resource_name="user")
+        log.info("user.get.end", user_id=user_id)
+        return user
+
     async def delete(self, user_id: int) -> None:
         log.info("user.delete.start", user_id=user_id)
         await self._repository.delete(user_id)

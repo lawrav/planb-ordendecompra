@@ -20,11 +20,25 @@ export interface CodedCatalogEntry {
   name: string
 }
 
+/** Domicilio fiscal, guardado por partes como en la base de datos. */
+export interface Address {
+  street: string | null
+  streetNumber: string | null
+  interior: string | null
+  neighborhood: string | null
+  postalCode: string | null
+  city: string | null
+  state: string | null
+  country: string | null
+}
+
 export interface Supplier {
   id: number
   legalName: string
   taxId: string
-  address: string | null
+  address: Address
+  phone: string | null
+  email: string | null
   advisor: Advisor | null
   executive: CompanyExecutive | null
 }
@@ -42,7 +56,7 @@ export interface BillingEntity {
   legalName: string
   taxId: string
   taxRegime: CodedCatalogEntry
-  address: string | null
+  address: Address
   email: string | null
 }
 

@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from backend.core.models import PagedResult, PaginationParams
 from backend.modules.purchase_orders.domain.commands import EndUserCreate
 from backend.modules.purchase_orders.domain.models import (
+    Address,
     Advisor,
     AssetType,
     BillingEntity,
@@ -38,13 +39,17 @@ def build_supplier(supplier_id: int = 1) -> Supplier:
         id=supplier_id,
         legal_name="MABER MOTORS SAPI DE CV",
         tax_id="MMO1808067L7",
-        address_lines=[
-            "Avenida 5 de Febrero 9940",
-            "Jurica",
-            "76100 Querétaro",
-            "Querétaro",
-        ],
+        address=Address(
+            street="Avenida 5 de Febrero",
+            street_number="9940",
+            neighborhood="Jurica",
+            postal_code="76100",
+            city="Querétaro",
+            state="Querétaro",
+            country="México",
+        ),
         phone="442 522 8797",
+        email="ventas@maberqro.com",
         contract_number="26009",
         advisor=Advisor(
             id=1,
@@ -65,13 +70,15 @@ def build_billing_entity(entity_id: int = 1) -> BillingEntity:
             code="601",
             name="General de Ley Personas Morales",
         ),
-        address_lines=[
-            "Av. Moctezuma 3515 Planta baja",
-            "Hotel Presidente Local 4E",
-            "Col. Cd. del Sol",
-            "45050 Zapopan",
-            "Jalisco",
-        ],
+        address=Address(
+            street="Av. Moctezuma 3515 Planta baja",
+            interior="Hotel Presidente Local 4E",
+            neighborhood="Col. Cd. del Sol",
+            postal_code="45050",
+            city="Zapopan",
+            state="Jalisco",
+            country="México",
+        ),
         email="hola@planbarrendadora.com",
     )
 
@@ -101,6 +108,14 @@ class FakeCatalogRepository:
             1: CfdiUsage(id=1, code="I03", name="Equipo de transporte.")
         }
         self._asset_types = {1: AssetType(id=1, code="auto", name="Auto")}
+        self._tax_regimes = {
+            1: TaxRegime(
+                id=1, code="601", name="General de Ley Personas Morales"
+            )
+        }
+        self._next_advisor_id = 2
+        self._next_supplier_id = 2
+        self._next_billing_entity_id = 2
 
     async def list_suppliers(self, query: str | None) -> list[Supplier]:
         return list(self._suppliers.values())
@@ -176,6 +191,126 @@ class FakeCatalogRepository:
 
     async def get_asset_type(self, asset_type_id: int) -> AssetType | None:
         return self._asset_types.get(asset_type_id)
+
+    async def get_tax_regime(self, tax_regime_id: int) -> TaxRegime | None:
+        return self._tax_regimes.get(tax_regime_id)
+
+    async def get_supplier_by_tax_id(self, tax_id: str) -> Supplier | None:
+        for supplier in self._suppliers.values():
+            if supplier.tax_id == tax_id:
+                return supplier
+        return None
+
+    async def get_billing_entity_by_tax_id(self, tax_id: str) -> BillingEntity | None:
+        for entity in self._billing_entities.values():
+            if entity.tax_id == tax_id:
+                return entity
+        return None
+
+    async def find_advisor_by_name(self, name: str) -> Advisor | None:
+        needle = name.strip().lower()
+        for advisor in self._advisors.values():
+            if advisor.name.strip().lower() == needle:
+                return advisor
+        return None
+
+    async def create_advisor(self, name: str) -> Advisor:
+        advisor = Advisor(id=self._next_advisor_id, name=name, email=None)
+        self._advisors[advisor.id or 0] = advisor
+        self._next_advisor_id += 1
+        return advisor
+
+    async def create_supplier(
+        self,
+        *,
+        legal_name: str,
+        tax_id: str,
+        address: Address,
+        phone: str | None,
+        email: str | None,
+        advisor_id: int,
+    ) -> Supplier:
+        supplier = Supplier(
+            id=self._next_supplier_id,
+            legal_name=legal_name,
+            tax_id=tax_id,
+            address=address,
+            phone=phone,
+            email=email,
+            contract_number=None,
+            advisor=self._advisors.get(advisor_id),
+            executive=None,
+        )
+        self._suppliers[supplier.id or 0] = supplier
+        self._next_supplier_id += 1
+        return supplier
+
+    async def update_supplier(
+        self,
+        supplier_id: int,
+        *,
+        legal_name: str,
+        tax_id: str,
+        address: Address,
+        phone: str | None,
+        email: str | None,
+        advisor_id: int,
+    ) -> Supplier:
+        current = self._suppliers[supplier_id]
+        updated = replace(
+            current,
+            legal_name=legal_name,
+            tax_id=tax_id,
+            address=address,
+            phone=phone,
+            email=email,
+            advisor=self._advisors.get(advisor_id),
+        )
+        self._suppliers[supplier_id] = updated
+        return updated
+
+    async def create_billing_entity(
+        self,
+        *,
+        legal_name: str,
+        tax_id: str,
+        tax_regime_id: int,
+        address: Address,
+        email: str,
+    ) -> BillingEntity:
+        entity = BillingEntity(
+            id=self._next_billing_entity_id,
+            legal_name=legal_name,
+            tax_id=tax_id,
+            tax_regime=self._tax_regimes[tax_regime_id],
+            address=address,
+            email=email,
+        )
+        self._billing_entities[entity.id or 0] = entity
+        self._next_billing_entity_id += 1
+        return entity
+
+    async def update_billing_entity(
+        self,
+        billing_entity_id: int,
+        *,
+        legal_name: str,
+        tax_id: str,
+        tax_regime_id: int,
+        address: Address,
+        email: str,
+    ) -> BillingEntity:
+        current = self._billing_entities[billing_entity_id]
+        updated = replace(
+            current,
+            legal_name=legal_name,
+            tax_id=tax_id,
+            tax_regime=self._tax_regimes[tax_regime_id],
+            address=address,
+            email=email,
+        )
+        self._billing_entities[billing_entity_id] = updated
+        return updated
 
 
 class FakePurchaseOrderRepository:

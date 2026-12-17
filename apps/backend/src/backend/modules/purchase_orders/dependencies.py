@@ -9,6 +9,7 @@ from backend.core.security import (
     authorize,
 )
 from backend.db.session import get_db
+from backend.modules.purchase_orders.catalog_service import CatalogService
 from backend.modules.purchase_orders.pdf.assets import RemoteImageFetcher
 from backend.modules.purchase_orders.pdf.renderer import OrderPdfRenderer
 from backend.modules.purchase_orders.pdf.service import PurchaseOrderPdfService
@@ -26,6 +27,15 @@ def get_catalog_repository(session: SessionDep) -> CatalogRepository:
 
 
 CatalogRepositoryDep = Annotated[CatalogRepository, Depends(get_catalog_repository)]
+
+
+def get_catalog_service(
+    catalog_repository: CatalogRepositoryDep,
+) -> CatalogService:
+    return CatalogService(catalog_repository)
+
+
+CatalogServiceDep = Annotated[CatalogService, Depends(get_catalog_service)]
 
 
 def get_purchase_order_repository(session: SessionDep) -> PurchaseOrderRepository:
@@ -68,6 +78,10 @@ PurchaseOrderPdfServiceDep = Annotated[
 
 CatalogsListDep = Annotated[
     TokenPayload, Depends(authorize(has_permissions=["catalogs:list"]))
+]
+
+CatalogsManageDep = Annotated[
+    TokenPayload, Depends(authorize(has_permissions=["catalogs:manage"]))
 ]
 
 PurchaseOrderCreateDep = Annotated[

@@ -131,6 +131,7 @@ Table suppliers {
   state           varchar(120)
   country         varchar(120)  [default: 'México']
   phone           varchar(50)
+  email           varchar(255)  [note: 'correo del proveedor']
   contract_number varchar(50)
   advisor_id      integer       [ref: > advisors.id]
   executive_id    integer       [ref: > company_executives.id]

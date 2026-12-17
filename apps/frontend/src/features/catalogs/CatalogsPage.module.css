@@ -1,0 +1,293 @@
+.main {
+  max-inline-size: var(--max-width);
+  margin-inline: auto;
+  padding: var(--gutter-xl) var(--gutter-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-lg);
+}
+
+/* ---- Secciones del módulo ---- */
+
+.tabs {
+  display: flex;
+  gap: var(--gutter-sm);
+  border-block-end: 1px solid var(--outline-variant);
+}
+
+.tab {
+  padding: 0.5rem 0.75rem;
+  border-block-end: 2px solid transparent;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tab:hover {
+  color: var(--on-surface);
+}
+
+.tabActive {
+  border-block-end-color: var(--brand-red);
+  color: var(--on-surface);
+}
+
+/* ---- Listado ---- */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gutter-md);
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  max-inline-size: 26rem;
+}
+
+.searchIcon {
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  display: inline-flex;
+  color: var(--on-surface-variant);
+  pointer-events: none;
+}
+
+.filter {
+  inline-size: 100%;
+  padding-inline-start: 2.5rem;
+}
+
+.error {
+  margin: 0;
+  padding: var(--gutter-sm) var(--gutter-md);
+  border: 1px solid var(--error);
+  border-radius: var(--radius);
+  background: var(--error-container);
+  color: var(--on-error-container);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.muted {
+  color: var(--on-surface-variant);
+}
+
+.tableWrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(600px, 70vh);
+  container-type: inline-size;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-lowest);
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+}
+
+.table th,
+.table td {
+  padding: 0.75rem 1rem;
+  text-align: start;
+  border-block-end: 1px solid var(--surface-variant);
+  vertical-align: middle;
+}
+
+.table th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--surface-container-lowest);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+.table tbody tr:last-child td {
+  border-block-end: none;
+}
+
+.table tbody tr:hover {
+  background: var(--surface-container-low);
+}
+
+.nameCell {
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+/* El domicilio va bajo la razón social, en tipografía secundaria. */
+.subtle {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.125rem;
+  color: var(--on-surface-variant);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+/* Teléfono y correo, uno bajo el otro. */
+.contact {
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Formularios ---- */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--gutter-md);
+}
+
+/* Asesor, teléfono y correo caben en una sola fila. */
+.contactRow {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+  letter-spacing: 0.015em;
+  color: var(--on-surface-variant);
+}
+
+.required {
+  color: var(--brand-red);
+  font-weight: 700;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--on-surface-variant);
+}
+
+/* The hint turns red once the user has interacted with an invalid field. */
+.field:has(:user-invalid) .hint {
+  color: var(--error);
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+}
+
+@container (width < 600px) {
+  .table,
+  .table thead,
+  .table tbody,
+  .table tr,
+  .table th,
+  .table td {
+    display: block;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tbody tr {
+    margin: 0.75rem;
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-md);
+  }
+
+  .table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gutter-md);
+  }
+
+  .table td:nth-child(1)::before {
+    content: var(--label-1) ': ';
+  }
+  .table td:nth-child(2)::before {
+    content: var(--label-2) ': ';
+  }
+  .table td:nth-child(3)::before {
+    content: var(--label-3) ': ';
+  }
+  .table td:nth-child(4)::before {
+    content: var(--label-4) ': ';
+  }
+}
+
+/* Etiquetas de cada columna cuando la tabla se vuelve tarjeta. */
+.labelsSuppliers {
+  --label-1: 'Razón social';
+  --label-2: 'RFC';
+  --label-3: 'Asesor';
+  --label-4: 'Contacto';
+}
+
+.labelsEntities {
+  --label-1: 'Razón social';
+  --label-2: 'RFC';
+  --label-3: 'Régimen fiscal';
+  --label-4: 'Correo';
+}
+
+@media (max-width: 700px) {
+  .main {
+    padding: var(--gutter-lg) var(--gutter-md);
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search {
+    max-inline-size: none;
+  }
+}

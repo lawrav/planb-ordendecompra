@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" width="1200" height="1200">
+  <g fill="none" stroke="#cc0000" stroke-width="58" stroke-linecap="round" stroke-linejoin="round">
+    <!-- ficha que sobresale -->
+    <path d="M420 120 H760 L860 220 V470 H420 Q360 470 360 410 V180 Q360 120 420 120 Z" />
+    <!-- tapa de la caja -->
+    <path d="M140 520 H1060" />
+    <!-- cuerpo de la caja -->
+    <path d="M190 570 H1010 L950 1080 H250 Z" />
+    <!-- renglones de la ficha -->
+    <path d="M440 285 H720" />
+    <path d="M440 380 H790" />
+  </g>
+  <!-- esquina doblada -->
+  <path d="M760 120 H860 V220 Z" fill="#cc0000" />
+</svg>

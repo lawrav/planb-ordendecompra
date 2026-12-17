@@ -15,6 +15,7 @@ import {
 import { useApiQuery } from '../../lib/api/useApiQuery'
 import { useAuth } from '../../lib/auth/AuthContext'
 import { formatAmount } from '../../lib/format/currency'
+import { formatAddress } from '../../lib/format/address'
 import { formatDate } from '../../lib/format/date'
 import type { PurchaseOrderStatus } from '../../types/purchaseOrders'
 import styles from './PurchaseOrderDetailPage.module.css'
@@ -147,7 +148,7 @@ export function PurchaseOrderDetailPage() {
     { label: 'RFC', value: order.supplier.taxId, mono: true },
     {
       label: 'Domicilio',
-      value: order.supplier.address?.split('|').join(', ') ?? '—',
+      value: formatAddress(order.supplier.address),
     },
     {
       label: 'Asesor',
@@ -165,7 +166,7 @@ export function PurchaseOrderDetailPage() {
       label: 'Régimen fiscal',
       value: `${order.billingEntity.taxRegime.code} — ${order.billingEntity.taxRegime.name}`,
     },
-    { label: 'Domicilio fiscal', value: order.billingEntity.address?.split('|').join(', ') ?? '—' },
+    { label: 'Domicilio fiscal', value: formatAddress(order.billingEntity.address) },
     { label: 'Correo', value: order.billingEntity.email ?? '—' },
   ]
 
