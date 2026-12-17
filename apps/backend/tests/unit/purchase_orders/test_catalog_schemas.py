@@ -60,7 +60,9 @@ def test_supplier_request_requires_the_mandatory_fields() -> None:
         SupplierCreateRequest.model_validate(_supplier_payload(advisorName=""))
 
     with pytest.raises(ValidationError):
-        SupplierCreateRequest.model_validate(_supplier_payload(address=_address(city="")))
+        SupplierCreateRequest.model_validate(
+            _supplier_payload(address=_address(city=""))
+        )
 
     with pytest.raises(ValidationError):
         SupplierCreateRequest.model_validate(_supplier_payload(email="no-es-un-correo"))
@@ -90,9 +92,7 @@ def test_billing_entity_request_normalizes_the_tax_id() -> None:
 
 def test_billing_entity_request_requires_the_email() -> None:
     with pytest.raises(ValidationError):
-        BillingEntityCreateRequest.model_validate(
-            _billing_entity_payload(email=None)
-        )
+        BillingEntityCreateRequest.model_validate(_billing_entity_payload(email=None))
 
 
 def test_billing_entity_update_request_keeps_the_identifier_out_of_the_body() -> None:

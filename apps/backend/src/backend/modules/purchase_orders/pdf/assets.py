@@ -1,6 +1,7 @@
-"""Downloads the images stamped on the PDF (logo and equipment picture)."""
+"""Images stamped on the PDF: the company logo and the equipment picture."""
 
 import io
+from importlib.resources import files
 
 import httpx
 from PIL import Image, UnidentifiedImageError
@@ -11,6 +12,11 @@ from backend.core.logging import log
 # dragged into the PDF generation.
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 DOWNLOAD_TIMEOUT_SECONDS = 15.0
+
+# The logo travels with the application: the document always carries the brand,
+# even when no web link is configured or the link cannot be reached.
+LOGO_PACKAGE = "backend.modules.purchase_orders.pdf"
+LOGO_FILENAME = "planb-logo.png"
 
 
 class RemoteImage:
@@ -51,18 +57,31 @@ class RemoteImageFetcher:
             log.warning("purchase_order.pdf.image_too_large", url=url)
             return None
 
-        try:
-            with Image.open(io.BytesIO(content)) as image:
-                normalized = image.convert("RGB")
-                buffer = io.BytesIO()
-                normalized.save(buffer, format="PNG")
-                return RemoteImage(
-                    data=buffer.getvalue(),
-                    width=normalized.width,
-                    height=normalized.height,
-                )
-        except (UnidentifiedImageError, OSError) as exc:
-            log.warning(
-                "purchase_order.pdf.image_not_decodable", url=url, reason=str(exc)
+        return _to_image(content, url=url)
+
+
+def load_bundled_logo() -> RemoteImage | None:
+    """Reads the logo that travels with the application."""
+    try:
+        content = files(LOGO_PACKAGE).joinpath(LOGO_FILENAME).read_bytes()
+    except (FileNotFoundError, OSError) as exc:
+        log.warning("purchase_order.pdf.logo_missing", reason=str(exc))
+        return None
+    return _to_image(content, url=LOGO_FILENAME)
+
+
+def _to_image(content: bytes, *, url: str) -> RemoteImage | None:
+    """Normalizes the image to PNG, the format the PDF renderer draws."""
+    try:
+        with Image.open(io.BytesIO(content)) as image:
+            normalized = image.convert("RGB")
+            buffer = io.BytesIO()
+            normalized.save(buffer, format="PNG")
+            return RemoteImage(
+                data=buffer.getvalue(),
+                width=normalized.width,
+                height=normalized.height,
             )
-            return None
+    except (UnidentifiedImageError, OSError) as exc:
+        log.warning("purchase_order.pdf.image_not_decodable", url=url, reason=str(exc))
+        return None

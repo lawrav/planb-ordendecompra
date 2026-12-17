@@ -156,9 +156,12 @@ espaciado del PDF de referencia
 El **nombre completo de quien capturó la orden** (el de la cuenta con la que
 inició sesión) se imprime como "Ejecutivo:" en la columna "Solicitado por:"; la
 columna "Aprobado por:" deja la línea del director en blanco para completarla a
-mano, igual que el espacio de firma. La imagen del equipo y el logo se obtienen
-de un link web, por lo que el PDF se arma con las imágenes descargadas de esas
-direcciones.
+mano, igual que el espacio de firma. La imagen del equipo se obtiene de un link
+web, por lo que el PDF se arma con la imagen descargada de esa dirección. El
+**logo de la marca viaja con la aplicación** y solo se sustituye cuando se
+configura `APP_TEMPLATE__LOGO_URL`; si ese link no se alcanza, el documento se
+arma igual con el logo del paquete, de modo que la orden siempre sale con la
+esquina superior derecha estampada.
 
 ### Historial de órdenes de compra
 

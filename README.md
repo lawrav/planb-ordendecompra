@@ -148,6 +148,11 @@ APP_TEMPLATE__ADDRESS="Av. Moctezuma 3515 …"
 APP_TEMPLATE__EMAIL="hola@planbarrendadora.com"
 ```
 
+El **logo viaja con la aplicación** (`apps/backend/src/backend/modules/purchase_orders/pdf/planb-logo.png`),
+así que el documento siempre lleva la marca en la esquina superior derecha.
+`APP_TEMPLATE__LOGO_URL` lo sustituye cuando se configura; si el link no se
+alcanza, el PDF se arma igual con el logo que viene en el paquete.
+
 El logo y la imagen del equipo se descargan de sus links web cada vez que se
 genera el PDF.
 

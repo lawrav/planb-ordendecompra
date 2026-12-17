@@ -103,8 +103,11 @@ Reglas específicas del dominio:
   campos de la ficha del equipo (marca, modelo, versión, año modelo, color,
   no. de serie y equipo) son obligatorios.
 - El PDF se arma en el backend a partir de una **plantilla configurable**
-  (logo, nombre, dirección y correo de la empresa). El logo y las imágenes se
-  descargan de sus links web al generar el documento.
+  (logo, nombre, dirección y correo de la empresa). El logo **viaja con la
+  aplicación** (`pdf/planb-logo.png`) y se sustituye por
+  `APP_TEMPLATE__LOGO_URL` cuando se configura; si el link falla, el documento
+  se arma igual con el logo del paquete. La imagen del equipo se descarga de
+  su link web al generar el documento.
 - El PDF deja un **espacio en blanco para la firma** (no se captura imagen de
   firma).
 - El texto estándar de confirmación y la nota son **fijos**.

@@ -109,9 +109,7 @@ class FakeCatalogRepository:
         }
         self._asset_types = {1: AssetType(id=1, code="auto", name="Auto")}
         self._tax_regimes = {
-            1: TaxRegime(
-                id=1, code="601", name="General de Ley Personas Morales"
-            )
+            1: TaxRegime(id=1, code="601", name="General de Ley Personas Morales")
         }
         self._next_advisor_id = 2
         self._next_supplier_id = 2
