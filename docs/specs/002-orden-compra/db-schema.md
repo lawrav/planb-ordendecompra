@@ -1,6 +1,6 @@
 ---
-version: 1.2.0
-updated: 2026-12-16
+version: 1.3.0
+updated: 2026-12-17
 ---
 
 # Relational Model — orden-compra
@@ -193,6 +193,7 @@ Table purchase_orders {
 
   indexes {
     order_number [name: 'ix_purchase_orders_order_number']
+    contract_number [name: 'ix_purchase_orders_contract_number']
     issued_on [name: 'ix_purchase_orders_issued_on']
     end_user_id [name: 'ix_purchase_orders_end_user_id']
   }

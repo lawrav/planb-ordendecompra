@@ -706,10 +706,15 @@ class PurchaseOrderRepository:
         count_stmt = select(func.count()).select_from(PurchaseOrderORM)
         if query:
             pattern = f"%{query}%"
-            order_filter = PurchaseOrderORM.order_number.ilike(pattern)
-            end_user_filter = PurchaseOrderORM.end_user.has(
+            order_number_filter = PurchaseOrderORM.order_number.ilike(pattern)
+            contract_number_filter = PurchaseOrderORM.contract_number.ilike(pattern)
+            order_filter = order_number_filter | contract_number_filter
+            # The client is matched with a semi-join instead of a correlated
+            # subquery: the filter on the clients runs once, not once per order.
+            matching_end_users = select(EndUserORM.id).where(
                 EndUserORM.full_name.ilike(pattern)
             )
+            end_user_filter = PurchaseOrderORM.end_user_id.in_(matching_end_users)
             stmt = stmt.where(order_filter | end_user_filter)
             count_stmt = count_stmt.where(order_filter | end_user_filter)
         if status is not None:

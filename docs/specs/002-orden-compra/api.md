@@ -1,6 +1,6 @@
 ---
-version: 1.2.0
-updated: 2026-12-16
+version: 1.3.0
+updated: 2026-12-17
 ---
 
 # orden-compra — API
@@ -309,7 +309,7 @@ security:
   type: jwt
   role: user (o permiso purchase_orders:list)
 request:
-  q: 531                # str, optional, busca en número de orden y cliente final, máx: 100
+  q: 531                # str, optional, busca en número de orden, número de contrato y cliente final, máx: 100
   status: draft         # str, optional, enum: [draft, sent, authorized, cancelled]
   page: 1               # int, optional, default: 1
   size: 20              # int, optional, default: 20, máximo: 100

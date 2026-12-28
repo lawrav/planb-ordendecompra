@@ -279,7 +279,13 @@ async def list_purchase_orders(
     service: PurchaseOrderServiceDep,
     _token: PurchaseOrderListDep,
     pagination: Annotated[PaginationParams, Depends()],
-    q: Annotated[str | None, Query(max_length=100)] = None,
+    q: Annotated[
+        str | None,
+        Query(
+            max_length=100,
+            description="Busca por número de orden, número de contrato o cliente final.",
+        ),
+    ] = None,
     status_filter: Annotated[
         PurchaseOrderStatus | None,
         Query(alias="status", description="Filtra por estatus de la orden."),

@@ -80,7 +80,7 @@ export function PurchaseOrdersPage() {
             <input
               className={styles.filter}
               type="search"
-              placeholder="Buscar por número de orden o cliente final…"
+              placeholder="Buscar por número de orden, contrato o cliente final…"
               aria-label="Buscar órdenes de compra"
               value={queryInput}
               onChange={(event) => setQueryInput(event.target.value)}

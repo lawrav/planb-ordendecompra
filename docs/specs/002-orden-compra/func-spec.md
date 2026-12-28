@@ -1,11 +1,11 @@
 ---
-version: 1.5.0
-updated: 2026-12-16
+version: 1.6.0
+updated: 2026-12-17
 ---
 
 # orden-compra — Especificación funcional
 
-> **Estado: v1.5 — cerrado con el cliente.** Definido a partir del PDF de
+> **Estado: v1.6 — cerrado con el cliente.** Definido a partir del PDF de
 > referencia [`reference/planb-orden-de-compra.pdf`](reference/planb-orden-de-compra.pdf)
 > (diseño del documento oficial de Plan b) para la orden de compra) y de las
 > decisiones del cliente. La v1.4 reemplaza el formato del documento por el
@@ -15,7 +15,8 @@ updated: 2026-12-16
 > [`003-ajustes-ui-roles`](../003-ajustes-ui-roles/func-spec.md): el número de
 > orden lo genera la aplicación, el contrato pasa a ser de la orden, el
 > cliente final se captura en el formulario y el administrador edita y elimina
-> órdenes. No quedan puntos pendientes.
+> órdenes. La v1.6 amplía la búsqueda del historial: también encuentra por
+> **número de contrato**. No quedan puntos pendientes.
 
 ## Sistema de diseño
 
@@ -170,6 +171,10 @@ final, equipo, total y estatus. La consultan el **administrador** y el rol
 **ventas**, que pueden abrir el detalle de cualquier orden y volver a
 descargar su PDF. El **administrador** además edita la orden (cambia su estatus
 y su número de contrato) y puede eliminarla.
+
+La lista se filtra con un campo de búsqueda por texto que encuentra por
+**número de orden**, **número de contrato** y **nombre del cliente final**,
+y con un filtro de **estatus**.
 
 ## Campos a capturar
 

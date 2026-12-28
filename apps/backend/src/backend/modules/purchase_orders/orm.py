@@ -186,7 +186,9 @@ class PurchaseOrderORM(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     order_number: Mapped[str] = mapped_column(String(50), index=True)
-    contract_number: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    contract_number: Mapped[str | None] = mapped_column(
+        String(50), nullable=True, index=True
+    )
     issued_on: Mapped[date] = mapped_column(Date, index=True)
     scheduled_payment_date: Mapped[date] = mapped_column(Date)
     status: Mapped[str] = mapped_column(String(20), default="draft", index=True)
